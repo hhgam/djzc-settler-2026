@@ -21,6 +21,13 @@
       "issuedAt": "2026-12-28T13:45:35.660Z",
       "expireAt": "2027-12-28T13:45:35.660Z",
       "active": true
+    },
+    {
+      "codeHash": "c84066ac07b833aa8eefbb2daea918c0de639d453ceff362114bae5ba889b92c",
+      "bindingHash": "dc5413a2153de1c1e424ec997cdd1fea6f1585a2d0cc92a45af2c28599e8419a",
+      "issuedAt": "2026-12-28T14:31:55.356Z",
+      "expireAt": "2027-12-28T14:31:55.356Z",
+      "active": true
     }
   ]
 }
