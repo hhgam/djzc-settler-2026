@@ -8,7 +8,8 @@
   const GRACE_DAYS = 30;             // 到期后宽限期
   const REMIND_BEFORE_DAYS = 30;     // 到期前 30 天开始提醒
   const REMIND_INTERVAL_DAYS = 5;    // 每 5 天提醒一次
-  const CLOCK_WARN_MS = 5 * 60 * 1000;
+  const CLOCK_WARN_MS = 15 * 60 * 1000;   // 与 CDN 缓存时间偏差容差一致，避免误报
+  const ISSUE_SKEW_MS = 15 * 60 * 1000;  // 允许签发时间略晚于服务器 Date（CDN 缓存最长 10 分钟）
   const CACHE_KEY = 'djzc_license_v3';
 
   let onTick = null; // 跨标签页改本地时间时的基础检测
@@ -135,7 +136,7 @@
     const issued = Date.parse(m.entry.issuedAt || '');
     const expire = Date.parse(m.entry.expireAt || '');
     if (!Number.isFinite(expire)) return { ok: false, reason: '白名单条目缺少到期时间' };
-    if (list.serverNow < issued) return { ok: false, reason: '授权尚未生效' };
+    if (list.serverNow + ISSUE_SKEW_MS < issued) return { ok: false, reason: '授权尚未生效' };
     if (list.serverNow >= expire) return { ok: false, reason: '授权已到期，请联系管理员续期' };
     const rec = {
       codeHash: DJ.codeHash(cleanCode),
