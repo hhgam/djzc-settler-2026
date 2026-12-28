@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "codeHash": "02e6d0e804cab37e8958ec2adf456f2a309042452de8f0baf452ab44df03863a",
+      "bindingHash": "204b6574f4f6d9f3ea763a8a87fc7bff9ca92feb6cad083ff52d07f5f06f2b35",
+      "issuedAt": "2026-12-28T08:47:17.643Z",
+      "expireAt": "2027-12-28T08:47:17.643Z",
+      "active": true
+    }
+  ]
+}
