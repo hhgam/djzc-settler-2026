@@ -351,6 +351,16 @@
   $('btn-settle-goto-setup').addEventListener('click', function () { switchTab('setup'); });
 
   /* ---------- 汇总报表与导出 ---------- */
+  /* 累计上分 = 初始分 + 所有临时补分（含进行中草稿已落账的补分）
+     由 totalScore = 初始分 + 所有临时补分 + 已结算各局净得失 反推得出，兼容已有数据 */
+  function upScoreOf(person) {
+    let delta = 0;
+    state.games.forEach(function (g) {
+      const r = g.participants.find(function (x) { return x.id === person.id; });
+      if (r) delta += r.delta;
+    });
+    return person.totalScore - delta;
+  }
   function summaryRows() {
     return state.participants.map(function (p) {
       let count = 0, stake = 0, topUp = 0;
@@ -358,7 +368,7 @@
         const r = g.participants.find(function (x) { return x.id === p.id; });
         if (r) { count++; stake += r.stake; topUp += r.topUp; }
       });
-      return { id: p.id, name: p.name, count: count, stake: stake, topUp: topUp, final: p.totalScore };
+      return { id: p.id, name: p.name, count: count, stake: stake, topUp: topUp, up: upScoreOf(p), final: p.totalScore };
     });
   }
   function personDetailOf(person) {
@@ -385,7 +395,7 @@
         });
       }
     }
-    return { items: items, count: count, stake: stake, topUp: topUp, delta: delta };
+    return { items: items, count: count, stake: stake, topUp: topUp, delta: delta, up: upScoreOf(person) };
   }
   function renderPersonDetail() {
     const sel = $('person-select');
@@ -407,7 +417,7 @@
     $('person-stats').innerHTML =
       '<div class="person-stat">参与局数<b>' + count + '</b></div>' +
       '<div class="person-stat">累计出资<b>' + stake + '</b></div>' +
-      '<div class="person-stat">累计补分<b>' + topUp + '</b></div>' +
+      '<div class="person-stat">累计上分<b>' + data.up + '</b></div>' +
       '<div class="person-stat">累计净得失<b>' + DJ.fmtScore(delta, true) + '</b></div>';
     if (!items.length) {
       $('person-list').innerHTML = '<div class="empty-text">' + esc(person.name) + ' 尚未参与任何对局。</div>';
@@ -457,9 +467,9 @@
     const sum = summaryRows();
     if (!sum.length) $('report-summary').innerHTML = '<div class="empty-text">名单为空。</div>';
     else {
-      $('report-summary').innerHTML = '<table><thead><tr><th>姓名</th><th>参与局数</th><th>累计出资</th><th>累计补分</th><th>最终分值</th></tr></thead><tbody>' +
+      $('report-summary').innerHTML = '<table><thead><tr><th>姓名</th><th>参与局数</th><th>累计出资</th><th>累计上分</th><th>最终分值</th></tr></thead><tbody>' +
         sum.map(function (r) {
-          return '<tr><td data-person="' + esc(r.id) + '" style="cursor:pointer" title="点击查看个人明细">' + esc(r.name) + '</td><td>' + r.count + '</td><td>' + r.stake + '</td><td>' + r.topUp + '</td><td><b>' + r.final + '</b></td></tr>';
+          return '<tr><td data-person="' + esc(r.id) + '" style="cursor:pointer" title="点击查看个人明细">' + esc(r.name) + '</td><td>' + r.count + '</td><td>' + r.stake + '</td><td>' + r.up + '</td><td><b>' + r.final + '</b></td></tr>';
         }).join('') + '</tbody></table>';
     }
     renderPersonDetail();
@@ -479,8 +489,8 @@
     }
   }
   $('btn-export-summary').addEventListener('click', function () {
-    const rows = [['姓名', '参与局数', '累计出资', '累计补分', '最终累计分值']];
-    summaryRows().forEach(function (r) { rows.push([r.name, r.count, r.stake, r.topUp, r.final]); });
+    const rows = [['姓名', '参与局数', '累计出资', '累计上分', '最终累计分值']];
+    summaryRows().forEach(function (r) { rows.push([r.name, r.count, r.stake, r.up, r.final]); });
     DJ.downloadCSV('点将出征-汇总表.csv', rows);
     toast('汇总表已导出');
   });
