@@ -48,6 +48,13 @@
       "bindingHash": "7196e45fcb574b9453b88d1214e71a9fcba1a0727206bddccce16323800bf81a",
       "issuedAt": "2026-12-30T06:00:37.778Z",
       "expireAt": "2027-12-30T06:00:37.778Z",
+      "active": false
+    },
+    {
+      "codeHash": "06cc1282bf1e045864520cf41f0b960e4047c20a64164052ba5e40ca363e4956",
+      "bindingHash": "7196e45fcb574b9453b88d1214e71a9fcba1a0727206bddccce16323800bf81a",
+      "issuedAt": "2026-12-30T06:02:02.666Z",
+      "expireAt": "2027-12-30T06:00:37.778Z",
       "active": true
     }
   ]
