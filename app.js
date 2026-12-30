@@ -3,6 +3,17 @@
   'use strict';
 
   const $ = function (id) { return document.getElementById(id); };
+
+  /* ---------- 设备形态判定：宽屏电脑启用专属多栏布局，手机保持紧凑单列 ---------- */
+  const desktopMQ = window.matchMedia('(min-width: 1024px)');
+  function applyLayout() {
+    document.body.classList.toggle('layout-desktop', desktopMQ.matches);
+    document.body.classList.toggle('layout-mobile', !desktopMQ.matches);
+  }
+  applyLayout();
+  if (desktopMQ.addEventListener) desktopMQ.addEventListener('change', applyLayout);
+  else if (desktopMQ.addListener) desktopMQ.addListener(applyLayout);
+
   const state = {
     tab: 'home',
     selected: new Set(),
@@ -210,6 +221,12 @@
         });
       });
     }
+    const selectAll = $('setup-select-all');
+    const total = state.participants.length;
+    selectAll.disabled = !total;
+    selectAll.checked = total > 0 && state.selected.size === total;
+    selectAll.indeterminate = state.selected.size > 0 && state.selected.size < total;
+    $('setup-select-all-text').textContent = selectAll.checked ? '取消全选' : '全选';
     const rows = $('setup-rows');
     const list = state.participants.filter(function (p) { return state.selected.has(p.id); });
     if (!list.length) {
@@ -217,17 +234,39 @@
     } else {
       rows.innerHTML = list.map(function (p) {
         const st = state.stakes[p.id] == null ? '' : state.stakes[p.id];
-        const tu = state.topUps[p.id] == null ? '' : state.topUps[p.id];
+        const need = Math.max(0, Math.round(Number(st) || 0) - p.totalScore);
+        const allow = need > 0;
+        if (!allow) delete state.topUps[p.id];
+        const tu = allow && state.topUps[p.id] != null ? state.topUps[p.id] : '';
         const isGen = state.generalId === p.id;
         return '<div class="setup-row' + (isGen ? ' is-general' : '') + '">' +
           '<div class="setup-row-head"><span>' + esc(p.name) + (isGen ? ' <span class="general-tag">将军</span>' : '') + '</span><span class="muted">现有 ' + DJ.fmtScore(p.totalScore) + ' 分</span></div>' +
           '<div class="setup-inputs">' +
           '<label>本局出资<input type="number" min="1" step="1" data-stake="' + esc(p.id) + '" value="' + esc(st) + '" placeholder="出资分"></label>' +
-          '<label>临时补分<input type="number" min="0" step="1" data-topup="' + esc(p.id) + '" value="' + esc(tu) + '" placeholder="0"></label>' +
+          '<label>上分<input type="number" min="0" step="1" data-topup="' + esc(p.id) + '" value="' + esc(tu) + '"' +
+          (allow ? '' : ' disabled') + ' placeholder="' + (allow ? '至少 ' + need : '无需上分') + '"></label>' +
           '</div></div>';
       }).join('');
       rows.querySelectorAll('[data-stake]').forEach(function (inp) {
-        inp.addEventListener('input', function () { state.stakes[inp.dataset.stake] = inp.value; renderBalance(); });
+        inp.addEventListener('input', function () {
+          const id = inp.dataset.stake;
+          state.stakes[id] = inp.value;
+          const p = state.participants.find(function (x) { return x.id === id; });
+          const tu = inp.closest('.setup-inputs').querySelector('[data-topup]');
+          if (p && tu) {
+            const need = Math.max(0, Math.round(Number(inp.value) || 0) - p.totalScore);
+            if (need > 0) {
+              tu.disabled = false;
+              tu.placeholder = '至少 ' + need;
+            } else {
+              tu.disabled = true;
+              tu.value = '';
+              tu.placeholder = '无需上分';
+              delete state.topUps[id];
+            }
+          }
+          renderBalance();
+        });
       });
       rows.querySelectorAll('[data-topup]').forEach(function (inp) {
         inp.addEventListener('input', function () { state.topUps[inp.dataset.topup] = inp.value; renderBalance(); });
@@ -271,17 +310,22 @@
     }
     btn.disabled = !(diff === 0 && gs > 0);
   }
-  async function quickAddParticipant(nameInput, scoreInput) {
+  async function quickAddParticipant(nameInput) {
     try {
-      const p = await DJDB.addParticipant(nameInput.value, scoreInput.value);
-      nameInput.value = ''; scoreInput.value = '';
+      const p = await DJDB.addParticipant(nameInput.value, 0);
+      nameInput.value = '';
       state.selected.add(p.id);
       await refresh();
       toast('已加入名单库：' + p.name);
     } catch (e) { toast(e.message); }
   }
   $('btn-setup-add').addEventListener('click', function () {
-    quickAddParticipant($('setup-new-name'), $('setup-new-score'));
+    quickAddParticipant($('setup-new-name'));
+  });
+  $('setup-select-all').addEventListener('change', function (e) {
+    if (e.target.checked) state.participants.forEach(function (p) { state.selected.add(p.id); });
+    else { state.selected.clear(); state.generalId = null; }
+    renderSetup();
   });
   $('btn-start-game').addEventListener('click', async function () {
     if (!state.generalId) return;
@@ -291,8 +335,8 @@
       const stake = Math.round(Number(state.stakes[id]));
       const topUp = Math.round(Number(state.topUps[id]) || 0);
       if (!Number.isFinite(stake) || stake < 1) return toast('请填写每人 ≥ 1 的本局出资');
-      if (!Number.isInteger(topUp) || topUp < 0) return toast('临时补分须为非负整数');
-      if (stake > p.totalScore + topUp) return toast(p.name + ' 出资超过可用分数，请补分或降低出资');
+      if (!Number.isInteger(topUp) || topUp < 0) return toast('上分须为非负整数');
+      if (stake > p.totalScore + topUp) return toast(p.name + ' 出资超过可用分数，请上分或降低出资');
       entries.push({ id: id, stake: stake, topUp: topUp });
     }
     const gs = generalStake(), os = othersStake();
@@ -321,7 +365,7 @@
       '<div>将军出资：<b>' + (g ? g.stake : 0) + '</b> 分　｜　其余之和：<b>' + sum + '</b> 分</div>' +
       d.participants.map(function (p) {
         return '<div class="game-line' + (p.id === d.generalId ? ' is-general' : '') + '"><span>' + esc(p.name) + (p.id === d.generalId ? '（将军）' : '') + '</span>' +
-          '<span>出资 ' + p.stake + ' 分' + (p.topUp ? ' · 补分 +' + p.topUp : '') + '</span></div>';
+          '<span>出资 ' + p.stake + ' 分' + (p.topUp ? ' · 上分 +' + p.topUp : '') + '</span></div>';
       }).join('');
   }
   function doSettle(result) {
@@ -343,7 +387,7 @@
   $('btn-general-win').addEventListener('click', function () { doSettle('win'); });
   $('btn-general-lose').addEventListener('click', function () { doSettle('lose'); });
   $('btn-discard-game').addEventListener('click', function () {
-    confirmBox('放弃本局？', '将撤销本局全部出资与临时补分，不产生任何对局记录，且不可恢复。', async function () {
+    confirmBox('放弃本局？', '将撤销本局全部出资与上分，不产生任何对局记录，且不可恢复。', async function () {
       try { await DJDB.discardGame(); await refresh(); toast('已放弃本局'); }
       catch (e) { toast(e.message); }
     }, '放弃本局');
@@ -351,8 +395,8 @@
   $('btn-settle-goto-setup').addEventListener('click', function () { switchTab('setup'); });
 
   /* ---------- 汇总报表与导出 ---------- */
-  /* 累计上分 = 初始分 + 所有临时补分（含进行中草稿已落账的补分）
-     由 totalScore = 初始分 + 所有临时补分 + 已结算各局净得失 反推得出，兼容已有数据 */
+  /* 累计上分 = 初始分 + 所有上分（含进行中草稿已落账的上分）
+     由 totalScore = 初始分 + 所有上分 + 已结算各局净得失 反推得出，兼容已有数据 */
   function upScoreOf(person) {
     let delta = 0;
     state.games.forEach(function (g) {
@@ -431,7 +475,7 @@
       return '<div class="person-item' + (it.draft ? ' is-draft' : '') + (it.isGeneral ? ' is-general' : '') + '">' +
         '<div class="person-item-head"><span>' + title + '</span><span>' + right + '</span></div>' +
         '<div class="person-item-body"><span>出资 <b>' + it.stake + '</b> 分' +
-        (it.topUp ? ' · 补分 <b>+' + it.topUp + '</b> 分' : ' · 补分 0 分') +
+        (it.topUp ? ' · 上分 <b>+' + it.topUp + '</b> 分' : ' · 上分 0 分') +
         '</span><span>' + it.time + '</span></div></div>';
     }).join('');
   }
@@ -450,7 +494,7 @@
     const person = state.participants.find(function (p) { return p.id === state.personId; });
     if (!person) return toast('请先选择一位参与者');
     const data = personDetailOf(person);
-    const rows = [['姓名', '局号', '状态', '时间', '将军', '本人是否将军', '本局结果', '出资额', '临时补分', '本局得失分', '结算后总分']];
+    const rows = [['姓名', '局号', '状态', '时间', '将军', '本人是否将军', '本局结果', '出资额', '上分', '本局得失分', '结算后总分']];
     data.items.forEach(function (it) {
       rows.push([person.name, '第 ' + it.no + ' 局', it.draft ? '进行中' : '已结算', it.time,
         it.generalName, it.isGeneral ? '是' : '否', it.result, it.stake, it.topUp,
@@ -495,7 +539,7 @@
     toast('汇总表已导出');
   });
   $('btn-export-detail').addEventListener('click', function () {
-    const rows = [['局号', '结算时间', '将军', '本局结果', '参与者', '是否将军', '出资额', '临时补分', '个人阵营', '本局得失分', '结算后总分']];
+    const rows = [['局号', '结算时间', '将军', '本局结果', '参与者', '是否将军', '出资额', '上分', '个人阵营', '本局得失分', '结算后总分']];
     state.games.slice().reverse().forEach(function (g) {
       g.participants.forEach(function (p) {
         const side = p.isGeneral ? (g.result === 'win' ? '胜' : '负') : (g.result === 'win' ? '负' : '胜');
@@ -537,7 +581,7 @@
     }
   }
   $('btn-roster-add').addEventListener('click', function () {
-    quickAddParticipant($('roster-new-name'), $('roster-new-score'));
+    quickAddParticipant($('roster-new-name'));
   });
   $('btn-clear-roster').addEventListener('click', function () {
     confirmBox('一键清空名单？', '将删除名单库中的全部参与者及其累计分；已有对局明细中的姓名快照保留。此操作不可撤销。', async function () {
