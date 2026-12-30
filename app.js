@@ -387,7 +387,7 @@
   $('btn-general-win').addEventListener('click', function () { doSettle('win'); });
   $('btn-general-lose').addEventListener('click', function () { doSettle('lose'); });
   $('btn-discard-game').addEventListener('click', function () {
-    confirmBox('放弃本局？', '将撤销本局全部出资与上分，不产生任何对局记录，且不可恢复。', async function () {
+    confirmBox('放弃本局？', '将撤销本局全部分数，不产生任何对局记录，且不可恢复。', async function () {
       try { await DJDB.discardGame(); await refresh(); toast('已放弃本局'); }
       catch (e) { toast(e.message); }
     }, '放弃本局');
@@ -460,7 +460,7 @@
     const items = data.items, count = data.count, stake = data.stake, topUp = data.topUp, delta = data.delta;
     $('person-stats').innerHTML =
       '<div class="person-stat">参与局数<b>' + count + '</b></div>' +
-      '<div class="person-stat">累计出资<b>' + stake + '</b></div>' +
+      '<div class="person-stat">累计出分<b>' + stake + '</b></div>' +
       '<div class="person-stat">累计上分<b>' + data.up + '</b></div>' +
       '<div class="person-stat">累计净得失<b>' + DJ.fmtScore(delta, true) + '</b></div>';
     if (!items.length) {
@@ -511,7 +511,7 @@
     const sum = summaryRows();
     if (!sum.length) $('report-summary').innerHTML = '<div class="empty-text">名单为空。</div>';
     else {
-      $('report-summary').innerHTML = '<table><thead><tr><th>姓名</th><th>参与局数</th><th>累计出资</th><th>累计上分</th><th>最终分值</th></tr></thead><tbody>' +
+      $('report-summary').innerHTML = '<table><thead><tr><th>姓名</th><th>参与局数</th><th>累计出分</th><th>累计上分</th><th>最终分值</th></tr></thead><tbody>' +
         sum.map(function (r) {
           return '<tr><td data-person="' + esc(r.id) + '" style="cursor:pointer" title="点击查看个人明细">' + esc(r.name) + '</td><td>' + r.count + '</td><td>' + r.stake + '</td><td>' + r.up + '</td><td><b>' + r.final + '</b></td></tr>';
         }).join('') + '</tbody></table>';
@@ -533,7 +533,7 @@
     }
   }
   $('btn-export-summary').addEventListener('click', function () {
-    const rows = [['姓名', '参与局数', '累计出资', '累计上分', '最终累计分值']];
+    const rows = [['姓名', '参与局数', '累计出分', '累计上分', '最终累计分值']];
     summaryRows().forEach(function (r) { rows.push([r.name, r.count, r.stake, r.up, r.final]); });
     DJ.downloadCSV('点将出征-汇总表.csv', rows);
     toast('汇总表已导出');
