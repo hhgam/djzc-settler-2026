@@ -526,7 +526,7 @@
           '<div class="muted" style="margin-bottom:6px">' + DJ.fmtDate(g.createdAt) + '</div>' +
           g.participants.map(function (p) {
             return '<div class="game-line' + (p.isGeneral ? ' is-general' : '') + '"><span>' + esc(p.name) + (p.isGeneral ? '（将军）' : '') +
-              '　出分 ' + p.stake + (p.topUp ? ' +补 ' + p.topUp : '') + '</span>' +
+              '　出分 ' + p.stake + (p.topUp ? ' +上分 ' + p.topUp : '') + '</span>' +
               '<span><b class="' + (p.delta >= 0 ? 'delta-pos' : 'delta-neg') + '">' + DJ.fmtScore(p.delta, true) + '</b> → ' + p.scoreAfter + '</span></div>';
           }).join('') + '</div>';
       }).join('');
