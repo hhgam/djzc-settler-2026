@@ -242,7 +242,7 @@
         return '<div class="setup-row' + (isGen ? ' is-general' : '') + '">' +
           '<div class="setup-row-head"><span>' + esc(p.name) + (isGen ? ' <span class="general-tag">将军</span>' : '') + '</span><span class="muted">现有 ' + DJ.fmtScore(p.totalScore) + ' 分</span></div>' +
           '<div class="setup-inputs">' +
-          '<label>本局出资<input type="number" min="1" step="1" data-stake="' + esc(p.id) + '" value="' + esc(st) + '" placeholder="出资分"></label>' +
+          '<label>本局出分<input type="number" min="1" step="1" data-stake="' + esc(p.id) + '" value="' + esc(st) + '" placeholder="出分"></label>' +
           '<label>上分<input type="number" min="0" step="1" data-topup="' + esc(p.id) + '" value="' + esc(tu) + '"' +
           (allow ? '' : ' disabled') + ' placeholder="' + (allow ? '至少 ' + need : '无需上分') + '"></label>' +
           '</div></div>';
@@ -334,7 +334,7 @@
       const p = state.participants.find(function (x) { return x.id === id; });
       const stake = Math.round(Number(state.stakes[id]));
       const topUp = Math.round(Number(state.topUps[id]) || 0);
-      if (!Number.isFinite(stake) || stake < 1) return toast('请填写每人 ≥ 1 的本局出资');
+      if (!Number.isFinite(stake) || stake < 1) return toast('请填写每人 ≥ 1 的本局出分');
       if (!Number.isInteger(topUp) || topUp < 0) return toast('上分须为非负整数');
       if (stake > p.totalScore + topUp) return toast(p.name + ' 出资超过可用分数，请上分或降低出资');
       entries.push({ id: id, stake: stake, topUp: topUp });
@@ -372,7 +372,7 @@
     confirmBox(
       result === 'win' ? '确认「将军赢」？' : '确认「将军输」？',
       result === 'win'
-        ? '提交后将军获得其余人全部出资，其余人各扣本局出资额，分数立即更新且不可撤销。'
+        ? '提交后将军获得其余人全部出资，其余人各扣本局出分，分数立即更新且不可撤销。'
         : '提交后将军亏掉全部出资，其余人按出资比例分回（净得失为 0），分数立即更新且不可撤销。',
       async function () {
         try {
