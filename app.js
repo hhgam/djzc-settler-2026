@@ -166,7 +166,7 @@
     const draft = $('home-draft');
     if (state.draft) {
       const g = state.draft.participants.find(function (p) { return p.id === state.draft.generalId; });
-      draft.textContent = '未结算：将军 ' + (g ? g.name : '—') + '，共 ' + state.draft.participants.length + ' 人参局，出资 ' + (g ? g.stake : 0) + ' 分';
+      draft.textContent = '未结算：将军 ' + (g ? g.name : '—') + '，共 ' + state.draft.participants.length + ' 人参局，出分 ' + (g ? g.stake : 0) + ' 分';
       draft.classList.remove('hidden');
     } else draft.classList.add('hidden');
 
@@ -336,7 +336,7 @@
       const topUp = Math.round(Number(state.topUps[id]) || 0);
       if (!Number.isFinite(stake) || stake < 1) return toast('请填写每人 ≥ 1 的本局出分');
       if (!Number.isInteger(topUp) || topUp < 0) return toast('上分须为非负整数');
-      if (stake > p.totalScore + topUp) return toast(p.name + ' 出资超过可用分数，请上分或降低出资');
+      if (stake > p.totalScore + topUp) return toast(p.name + ' 出分超过可用分数，请上分或降低出分');
       entries.push({ id: id, stake: stake, topUp: topUp });
     }
     const gs = generalStake(), os = othersStake();
@@ -362,18 +362,18 @@
     const others = d.participants.filter(function (p) { return p.id !== d.generalId; });
     const sum = others.reduce(function (a, x) { return a + x.stake; }, 0);
     $('settle-detail').innerHTML =
-      '<div>将军出资：<b>' + (g ? g.stake : 0) + '</b> 分　｜　其余之和：<b>' + sum + '</b> 分</div>' +
+      '<div>将军出分：<b>' + (g ? g.stake : 0) + '</b> 分　｜　其余之和：<b>' + sum + '</b> 分</div>' +
       d.participants.map(function (p) {
         return '<div class="game-line' + (p.id === d.generalId ? ' is-general' : '') + '"><span>' + esc(p.name) + (p.id === d.generalId ? '（将军）' : '') + '</span>' +
-          '<span>出资 ' + p.stake + ' 分' + (p.topUp ? ' · 上分 +' + p.topUp : '') + '</span></div>';
+          '<span>出分 ' + p.stake + ' 分' + (p.topUp ? ' · 上分 +' + p.topUp : '') + '</span></div>';
       }).join('');
   }
   function doSettle(result) {
     confirmBox(
       result === 'win' ? '确认「将军赢」？' : '确认「将军输」？',
       result === 'win'
-        ? '提交后将军获得其余人全部出资，其余人各扣本局出分，分数立即更新且不可撤销。'
-        : '提交后将军亏掉全部出资，其余人按出资比例分回（净得失为 0），分数立即更新且不可撤销。',
+        ? '提交后将军获得其余人全部出分，其余人各扣本局出分，分数立即更新且不可撤销。'
+        : '提交后将军亏掉全部出分，其余人按出分比例分回（净得失为 0），分数立即更新且不可撤销。',
       async function () {
         try {
           await DJDB.settleGame(result);
@@ -474,7 +474,7 @@
         ' <b class="' + (it.delta >= 0 ? 'delta-pos' : 'delta-neg') + '">' + DJ.fmtScore(it.delta, true) + '</b> → ' + it.scoreAfter);
       return '<div class="person-item' + (it.draft ? ' is-draft' : '') + (it.isGeneral ? ' is-general' : '') + '">' +
         '<div class="person-item-head"><span>' + title + '</span><span>' + right + '</span></div>' +
-        '<div class="person-item-body"><span>出资 <b>' + it.stake + '</b> 分' +
+        '<div class="person-item-body"><span>出分 <b>' + it.stake + '</b> 分' +
         (it.topUp ? ' · 上分 <b>+' + it.topUp + '</b> 分' : ' · 上分 0 分') +
         '</span><span>' + it.time + '</span></div></div>';
     }).join('');
@@ -494,7 +494,7 @@
     const person = state.participants.find(function (p) { return p.id === state.personId; });
     if (!person) return toast('请先选择一位参与者');
     const data = personDetailOf(person);
-    const rows = [['姓名', '局号', '状态', '时间', '将军', '本人是否将军', '本局结果', '出资额', '上分', '本局得失分', '结算后总分']];
+    const rows = [['姓名', '局号', '状态', '时间', '将军', '本人是否将军', '本局结果', '出分额', '上分', '本局得失分', '结算后总分']];
     data.items.forEach(function (it) {
       rows.push([person.name, '第 ' + it.no + ' 局', it.draft ? '进行中' : '已结算', it.time,
         it.generalName, it.isGeneral ? '是' : '否', it.result, it.stake, it.topUp,
@@ -526,7 +526,7 @@
           '<div class="muted" style="margin-bottom:6px">' + DJ.fmtDate(g.createdAt) + '</div>' +
           g.participants.map(function (p) {
             return '<div class="game-line' + (p.isGeneral ? ' is-general' : '') + '"><span>' + esc(p.name) + (p.isGeneral ? '（将军）' : '') +
-              '　出资 ' + p.stake + (p.topUp ? ' +补 ' + p.topUp : '') + '</span>' +
+              '　出分 ' + p.stake + (p.topUp ? ' +补 ' + p.topUp : '') + '</span>' +
               '<span><b class="' + (p.delta >= 0 ? 'delta-pos' : 'delta-neg') + '">' + DJ.fmtScore(p.delta, true) + '</b> → ' + p.scoreAfter + '</span></div>';
           }).join('') + '</div>';
       }).join('');
@@ -539,7 +539,7 @@
     toast('汇总表已导出');
   });
   $('btn-export-detail').addEventListener('click', function () {
-    const rows = [['局号', '结算时间', '将军', '本局结果', '参与者', '是否将军', '出资额', '上分', '个人阵营', '本局得失分', '结算后总分']];
+    const rows = [['局号', '结算时间', '将军', '本局结果', '参与者', '是否将军', '出分额', '上分', '个人阵营', '本局得失分', '结算后总分']];
     state.games.slice().reverse().forEach(function (g) {
       g.participants.forEach(function (p) {
         const side = p.isGeneral ? (g.result === 'win' ? '胜' : '负') : (g.result === 'win' ? '负' : '胜');
