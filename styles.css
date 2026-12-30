@@ -32,6 +32,8 @@ input {
   border-radius: 10px; background: #fff; color: var(--ink); outline: none;
 }
 input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(36,84,214,.12); }
+input:disabled { background: #f2f4f8; color: var(--muted); cursor: not-allowed; }
+input:disabled::placeholder { color: #9aa6b8; }
 .btn {
   min-height: 44px; padding: 9px 16px; border-radius: 10px; border: 1px solid transparent;
   cursor: pointer; font-weight: 600; white-space: nowrap; transition: background .15s, opacity .15s;
@@ -105,6 +107,9 @@ input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(36,84,214
 .pick-item.selected { border-color: var(--primary); background: #f5f8ff; }
 .pick-info { flex: 1; }
 .pick-sub { font-size: 12px; color: var(--muted); }
+.check-all { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; color: var(--muted); cursor: pointer; user-select: none; }
+.check-all input[type="checkbox"] { width: 16px; height: 16px; flex: none; margin: 0; }
+.check-all:hover { color: var(--primary); }
 .setup-row { padding: 10px; border: 1px solid var(--line); border-radius: 10px; }
 .setup-row.is-general { border-color: #e8b96e; background: var(--general-bg); }
 .setup-row-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-weight: 600; }
@@ -170,4 +175,158 @@ th { color: var(--muted); font-weight: 600; }
 @media (min-width: 720px) {
   .app-header { padding-top: 22px; }
   .main { padding-bottom: 20px; }
+}
+
+/* ===== 桌面端专属布局：由 JS 判定宽屏后给 body 加 .layout-desktop ===== */
+body.layout-desktop .activate-card { max-width: 520px; padding: 36px 40px; }
+body.layout-desktop .activate-card h1 { font-size: 26px; }
+
+body.layout-desktop .app-shell {
+  display: flex; flex-direction: column;
+  max-width: 1280px; padding-bottom: 40px;
+}
+body.layout-desktop .app-header { order: 1; padding: 12px 0 8px; align-items: flex-end; }
+body.layout-desktop .app-header h1 { font-size: 22px; }
+body.layout-desktop .header-meta { font-size: 13px; }
+body.layout-desktop .license-badge { font-size: 12px; padding: 5px 10px; }
+
+/* 导航由底部移到顶部，按钮横向排开 */
+body.layout-desktop .bottom-nav {
+  order: 2; position: static; justify-content: flex-start; gap: 6px;
+  background: transparent; border: none; border-bottom: 1px solid var(--line);
+  padding: 0 0 8px;
+}
+body.layout-desktop .nav-item {
+  flex: none; min-width: 104px; min-height: 36px; margin-right: 4px;
+  border-radius: 9px; background: var(--card); border: 1px solid var(--line);
+  font-size: 14px;
+}
+body.layout-desktop .nav-item:hover { border-color: #b7c8ee; color: var(--primary); }
+body.layout-desktop .nav-item.active {
+  background: var(--primary); border-color: var(--primary); color: #fff;
+  box-shadow: none;
+}
+body.layout-desktop .notice-bar { order: 3; margin: 10px 0 0; }
+body.layout-desktop .main { order: 4; padding: 10px 0 0; }
+body.layout-desktop .card { padding: 14px 16px; margin-bottom: 10px; }
+body.layout-desktop .card-head { margin-bottom: 9px; }
+body.layout-desktop .card-head h2 { font-size: 15px; }
+body.layout-desktop .btn { min-height: 36px; }
+body.layout-desktop .btn:hover:not(:disabled) { filter: brightness(.96); }
+body.layout-desktop .inline-add { margin-top: 0; }
+body.layout-desktop .inline-add input { flex: 1 1 220px; min-height: 36px; padding: 6px 10px; }
+body.layout-desktop .inline-add input.short { flex: 0 1 120px; }
+
+/* 首页：积分与最近对局左右并排，积分多列展示 */
+body.layout-desktop #view-home {
+  display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  grid-template-areas: "hero hero" "scores recent"; gap: 10px;
+}
+body.layout-desktop #view-home > .card { margin-bottom: 0; }
+body.layout-desktop .hero-card { grid-area: hero; padding: 16px 20px; }
+body.layout-desktop .hero-title { font-size: 24px; }
+body.layout-desktop .hero-actions .btn { min-width: 110px; }
+body.layout-desktop .card-home-scores { grid-area: scores; }
+body.layout-desktop .card-home-recent { grid-area: recent; }
+body.layout-desktop .score-list {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px;
+}
+body.layout-desktop .score-item { min-height: 44px; padding: 6px 10px; }
+body.layout-desktop .score-value { font-size: 16px; }
+body.layout-desktop .recent-item { min-height: 44px; padding: 7px 10px; }
+
+/* 名单：新增表单在上方，名单库多列网格，一屏可见更多人 */
+body.layout-desktop #view-roster { display: grid; gap: 10px; }
+body.layout-desktop #view-roster > .card { margin-bottom: 0; }
+body.layout-desktop .card-roster-list .score-list {
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 8px;
+}
+
+/* 开局：紧凑排布，一屏尽量放下将军、名单与出资填写 */
+body.layout-desktop #view-setup {
+  display: grid; grid-template-columns: minmax(300px, 1fr) minmax(0, 1.55fr);
+  gap: 10px; align-items: start;
+}
+body.layout-desktop #view-setup > .card { margin-bottom: 0; }
+/* 将军卡片压缩为一行：左候选人、中间平衡提示、右侧开始按钮 */
+body.layout-desktop .card-setup-general {
+  grid-column: 1 / -1;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 340px) auto;
+  grid-template-areas: "head head head" "chips balance btn";
+  align-items: center; gap: 6px 12px;
+}
+body.layout-desktop .card-setup-general .card-head { grid-area: head; margin-bottom: 0; }
+body.layout-desktop .card-setup-general .general-picker { grid-area: chips; }
+body.layout-desktop .card-setup-general .balance-box {
+  grid-area: balance; margin: 0; padding: 7px 10px; font-size: 13px;
+}
+body.layout-desktop .card-setup-general #btn-start-game {
+  grid-area: btn; max-width: none; min-width: 140px; min-height: 36px;
+}
+body.layout-desktop .general-chip { min-height: 32px; padding: 5px 10px; font-size: 13px; }
+body.layout-desktop .card-setup-picker .picker-list {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;
+}
+body.layout-desktop .pick-item { min-height: 36px; padding: 5px 8px; gap: 7px; font-size: 13px; }
+body.layout-desktop .pick-item input[type="checkbox"] { width: 16px; height: 16px; }
+body.layout-desktop .pick-sub { font-size: 11px; line-height: 1.2; }
+body.layout-desktop .setup-rows {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px;
+}
+body.layout-desktop .setup-row { padding: 8px; }
+body.layout-desktop .setup-row-head { margin-bottom: 6px; font-size: 13px; }
+body.layout-desktop .setup-inputs { gap: 6px; }
+body.layout-desktop .setup-inputs input { min-height: 34px; padding: 5px 8px; font-size: 13px; }
+
+/* 结算：将军信息与判定操作并排，出资明细三列独立卡片 */
+body.layout-desktop #settle-body {
+  display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(300px, .8fr);
+  gap: 12px; align-items: start;
+}
+body.layout-desktop #settle-body > .card { margin-bottom: 0; }
+body.layout-desktop .settle-detail {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
+}
+body.layout-desktop .settle-detail > div:first-child {
+  grid-column: 1 / -1; margin-bottom: 0; padding: 8px 12px;
+  border-radius: 9px; background: #f7f9fd; border: 1px solid var(--line); font-weight: 600;
+}
+body.layout-desktop .settle-detail .game-line {
+  display: flex; flex-direction: column; gap: 2px;
+  padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px;
+  background: #fff; font-size: 13px;
+}
+body.layout-desktop .settle-detail .game-line.is-general {
+  border-color: #e8b96e; background: #fff9ec; color: var(--general);
+}
+body.layout-desktop .settle-detail .game-line.is-general span:first-child { font-weight: 700; }
+body.layout-desktop .result-buttons .btn { min-height: 46px; font-size: 16px; }
+
+/* 报表：汇总表与个人明细左右并排，逐局明细多列卡片 */
+body.layout-desktop #view-report {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  grid-template-areas: "summary person" "games games" "danger danger";
+  gap: 10px; align-items: start;
+}
+body.layout-desktop #view-report > .card { margin-bottom: 0; }
+body.layout-desktop .card-report-summary { grid-area: summary; }
+body.layout-desktop .card-report-person { grid-area: person; }
+body.layout-desktop .card-report-games { grid-area: games; }
+body.layout-desktop .danger-zone { grid-area: danger; }
+body.layout-desktop .card-report-summary .table-wrap { max-height: 560px; overflow: auto; }
+body.layout-desktop .card-report-summary thead th {
+  position: sticky; top: 0; background: var(--card); z-index: 1;
+}
+body.layout-desktop th, body.layout-desktop td { padding: 7px 10px; font-size: 13px; }
+body.layout-desktop tr:hover td { background: #f8faff; }
+body.layout-desktop td[data-person]:hover { color: var(--primary); font-weight: 600; }
+body.layout-desktop .person-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+body.layout-desktop .person-stat { padding: 6px 8px; }
+body.layout-desktop .person-stat b { font-size: 15px; }
+body.layout-desktop .person-list {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px;
+  max-height: 560px; overflow-y: auto; padding-right: 4px;
+}
+body.layout-desktop .games-list {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px;
 }
