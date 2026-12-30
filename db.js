@@ -169,7 +169,7 @@
     return rec;
   }
 
-  async function addParticipant(name, initialScore) {
+  async function addParticipant(name, initialScore = 0) {
     const clean = String(name || '').trim();
     if (!clean) throw new Error('姓名不能为空');
     const score = Math.round(Number(initialScore) || 0);
@@ -215,7 +215,7 @@
         for (const e of entries) {
           const p = map[e.id];
           if (!p) return fail('参与者不存在');
-          if (e.topUp < 0 || e.stake < 1) return fail('出资额或补分不合法');
+          if (e.topUp < 0 || e.stake < 1) return fail('出资额或上分不合法');
           if (e.stake > p.totalScore + e.topUp) return fail(p.name + ' 的出资超过可用分数');
         }
         for (const e of entries) {
