@@ -242,7 +242,7 @@ body.layout-desktop .card-roster-list .score-list {
   grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 8px;
 }
 
-/* 开局：紧凑排布，一屏尽量放下将军、名单与出资填写 */
+/* 开局：紧凑排布，一屏尽量放下将军、名单与出分填写 */
 body.layout-desktop #view-setup {
   display: grid; grid-template-columns: minmax(300px, 1fr) minmax(0, 1.55fr);
   gap: 10px; align-items: start;
@@ -278,7 +278,7 @@ body.layout-desktop .setup-row-head { margin-bottom: 6px; font-size: 13px; }
 body.layout-desktop .setup-inputs { gap: 6px; }
 body.layout-desktop .setup-inputs input { min-height: 34px; padding: 5px 8px; font-size: 13px; }
 
-/* 结算：将军信息与判定操作并排，出资明细三列独立卡片 */
+/* 结算：将军信息与判定操作并排，出分明细三列独立卡片 */
 body.layout-desktop #settle-body {
   display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(300px, .8fr);
   gap: 12px; align-items: start;
