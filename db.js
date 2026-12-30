@@ -215,8 +215,8 @@
         for (const e of entries) {
           const p = map[e.id];
           if (!p) return fail('参与者不存在');
-          if (e.topUp < 0 || e.stake < 1) return fail('出资额或上分不合法');
-          if (e.stake > p.totalScore + e.topUp) return fail(p.name + ' 的出资超过可用分数');
+          if (e.topUp < 0 || e.stake < 1) return fail('出分额或上分不合法');
+          if (e.stake > p.totalScore + e.topUp) return fail(p.name + ' 的出分超过可用分数');
         }
         for (const e of entries) {
           const p = map[e.id];
