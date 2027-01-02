@@ -410,9 +410,15 @@
         '<div class="card eo-card-bet">' +
           '<div class="card-head"><h2>参与者与阵营投注</h2><label class="check-all"><input type="checkbox" id="eo-select-all"><span id="eo-select-all-text">全选</span></label></div>' +
           '<div class="eo-bet-thead" id="eo-bet-thead">' +
-            '<label class="check-all" title="全选 / 取消全选"><input type="checkbox" id="eo-thead-select-all"><span>全选</span></label>' +
-            '<span>参与者姓名</span><span>当前分</span><span>单队</span><span>双队</span><span>投入分值</span><span>上分</span>' +
-            '<span id="eo-bet-count" class="muted"></span>' +
+            '<div class="eo-bet-head-col">' +
+              '<label class="check-all" title="全选 / 取消全选"><input type="checkbox" id="eo-thead-select-all"><span>全选</span></label>' +
+              '<span>参与者姓名 <em id="eo-bet-count" class="muted"></em></span>' +
+              '<span>当前分</span><span>单队</span><span>双队</span><span>投入分值</span><span>上分</span>' +
+            '</div>' +
+            '<div class="eo-bet-head-col" aria-hidden="true">' +
+              '<span class="eo-head-spacer"></span>' +
+              '<span>参与者姓名</span><span>当前分</span><span>单队</span><span>双队</span><span>投入分值</span><span>上分</span>' +
+            '</div>' +
           '</div>' +
           '<div id="eo-bet-list" class="eo-bet-list"></div>' +
           '<div class="inline-add">' +
