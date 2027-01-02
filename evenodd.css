@@ -35,6 +35,23 @@
 .eo-side-box.even { background: var(--even-bg); border-color: #dcc8f7; color: var(--even); }
 .eo-card-balance .balance-box { margin: 0 0 10px; }
 
+.eo-picker-list {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+  max-height: 240px; overflow-y: auto;
+}
+.eo-picker-item {
+  display: flex; align-items: center; gap: 8px; min-height: 38px;
+  padding: 6px 10px; border: 1px solid var(--line); border-radius: 9px;
+  background: #fff; cursor: pointer; font-size: 13px;
+}
+.eo-picker-item.selected { border-color: #b7c8ee; background: #f0f5ff; }
+.eo-picker-item input[type="checkbox"] { width: 18px; height: 18px; flex: none; margin: 0; }
+.eo-picker-name {
+  flex: 1; min-width: 0; font-weight: 600;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.eo-picker-score { flex: none; font-size: 12px; white-space: nowrap; }
+
 .eo-bet-thead { display: none; }
 .eo-bet-list { display: flex; flex-direction: column; gap: 8px; }
 .eo-bet-row { border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
@@ -114,10 +131,20 @@ body.layout-desktop .eo-bet-thead {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px;
   background: none; border: none; border-radius: 0; padding: 0;
 }
+body.layout-desktop .eo-card-picker { margin: 0 !important; }
+body.layout-desktop .eo-card-picker .card-head { margin-bottom: 8px; }
+body.layout-desktop .eo-picker-list {
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 6px; max-height: 180px; overflow-y: auto; padding-right: 4px;
+}
+body.layout-desktop .eo-picker-item { min-height: 32px; padding: 3px 8px; border-radius: 7px; }
+body.layout-desktop .eo-picker-item input[type="checkbox"] { width: 15px; height: 15px; }
+body.layout-desktop .eo-picker-name { font-size: 13px; }
+body.layout-desktop .eo-picker-score { font-size: 11px; }
 body.layout-desktop .eo-bet-head-col,
 body.layout-desktop .eo-bet-row {
   display: grid;
-  grid-template-columns: 24px minmax(70px, 1fr) 54px 54px 54px 88px 88px;
+  grid-template-columns: minmax(70px, 1fr) 54px 54px 54px 88px 88px;
   align-items: center; gap: 6px; padding: 4px 8px;
 }
 body.layout-desktop .eo-bet-head-col {
@@ -125,9 +152,6 @@ body.layout-desktop .eo-bet-head-col {
   background: #f7f9fd; border: 1px solid var(--line); border-bottom: none;
   border-radius: 8px 8px 0 0;
 }
-body.layout-desktop .eo-bet-head-col .check-all { gap: 5px; font-size: 12px; }
-body.layout-desktop .eo-bet-head-col .check-all span { display: none; }
-body.layout-desktop .eo-bet-head-col .check-all input { width: 16px; height: 16px; }
 body.layout-desktop .eo-bet-head-col span:last-child { text-align: right; }
 body.layout-desktop .eo-bet-head-col em { font-style: normal; font-size: 11px; margin-left: 4px; white-space: nowrap; }
 body.layout-desktop .eo-bet-list {
@@ -149,7 +173,6 @@ body.layout-desktop .eo-bet-controls,
 body.layout-desktop .eo-bet-pick,
 body.layout-desktop .eo-side-pick,
 body.layout-desktop .setup-inputs { display: contents; }
-body.layout-desktop .eo-bet-pick input[type="checkbox"] { width: 16px; height: 16px; margin: 0; }
 body.layout-desktop .eo-bet-pick span {
   font-size: 13px; font-weight: 600; white-space: nowrap;
   overflow: hidden; text-overflow: ellipsis;
@@ -167,7 +190,7 @@ body.layout-desktop .eo-card-bet .inline-add .btn { min-height: 34px; }
 @media (min-width: 1024px) and (max-width: 1180px) {
   body.layout-desktop .eo-bet-head-col,
   body.layout-desktop .eo-bet-row {
-    grid-template-columns: 22px minmax(60px, 1fr) 46px 46px 46px 74px 74px;
+    grid-template-columns: minmax(60px, 1fr) 46px 46px 46px 74px 74px;
     gap: 4px; padding: 3px 6px;
   }
 }
