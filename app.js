@@ -414,12 +414,12 @@
     return state.participants.slice().sort(function (a, b) {
       return String(a.name).localeCompare(String(b.name), 'zh-Hans-CN');
     }).map(function (p) {
-      let count = 0, stake = 0, topUp = 0;
+      let count = 0, stake = 0, topUp = 0, delta = 0;
       state.games.forEach(function (g) {
         const r = g.participants.find(function (x) { return x.id === p.id; });
-        if (r) { count++; stake += r.stake; topUp += r.topUp; }
+        if (r) { count++; stake += r.stake; topUp += r.topUp; delta += r.delta; }
       });
-      return { id: p.id, name: p.name, count: count, stake: stake, topUp: topUp, up: upScoreOf(p), final: p.totalScore };
+      return { id: p.id, name: p.name, count: count, stake: stake, topUp: topUp, delta: delta, up: upScoreOf(p), final: p.totalScore };
     });
   }
   function personDetailOf(person) {
@@ -520,9 +520,10 @@
     const sum = summaryRows();
     if (!sum.length) $('report-summary').innerHTML = '<div class="empty-text">名单为空。</div>';
     else {
-      $('report-summary').innerHTML = '<table><thead><tr><th>姓名</th><th>参与局数</th><th>累计出分</th><th>累计上分</th><th>最终分值</th></tr></thead><tbody>' +
+      $('report-summary').innerHTML = '<table><thead><tr><th>姓名</th><th>参与局数</th><th>累计出分</th><th>累计上分</th><th>累计净得失</th><th>最终分值</th></tr></thead><tbody>' +
         sum.map(function (r) {
-          return '<tr><td data-person="' + esc(r.id) + '" style="cursor:pointer" title="点击查看个人明细">' + esc(r.name) + '</td><td>' + r.count + '</td><td>' + r.stake + '</td><td>' + r.up + '</td><td><b>' + r.final + '</b></td></tr>';
+          const dcls = r.delta > 0 ? 'delta-pos' : (r.delta < 0 ? 'delta-neg' : '');
+          return '<tr><td data-person="' + esc(r.id) + '" style="cursor:pointer" title="点击查看个人明细">' + esc(r.name) + '</td><td>' + r.count + '</td><td>' + r.stake + '</td><td>' + r.up + '</td><td class="' + dcls + '">' + DJ.fmtScore(r.delta, true) + '</td><td><b>' + r.final + '</b></td></tr>';
         }).join('') + '</tbody></table>';
     }
     renderPersonDetail();
@@ -542,8 +543,8 @@
     }
   }
   $('btn-export-summary').addEventListener('click', function () {
-    const rows = [['姓名', '参与局数', '累计出分', '累计上分', '最终累计分值']];
-    summaryRows().forEach(function (r) { rows.push([r.name, r.count, r.stake, r.up, r.final]); });
+    const rows = [['姓名', '参与局数', '累计出分', '累计上分', '累计净得失', '最终累计分值']];
+    summaryRows().forEach(function (r) { rows.push([r.name, r.count, r.stake, r.up, DJ.fmtScore(r.delta, true), r.final]); });
     DJ.downloadCSV('点将出征-汇总表.csv', rows);
     toast('汇总表已导出');
   });
