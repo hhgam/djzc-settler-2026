@@ -645,7 +645,6 @@
       return '<label class="eo-picker-item' + (on ? ' selected' : '') + '">' +
         '<input type="checkbox" data-eo-pick="' + esc(p.id) + '"' + (on ? ' checked' : '') + '>' +
         '<span class="eo-picker-name">' + esc(p.name) + '</span>' +
-        '<span class="eo-picker-score muted">' + DJ.fmtScore(p.totalScore) + ' 分</span>' +
       '</label>';
     }).join('') : '<div class="empty-text">名单为空，请在下方直接录入参与者姓名。</div>';
     pickList.querySelectorAll('[data-eo-pick]').forEach(function (cb) {
