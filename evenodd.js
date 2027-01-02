@@ -15,6 +15,7 @@
   const DB_NAME = 'djzc_evenodd_v1';
   const DB_VERSION = 1;
   const LS_KEY = 'djzc_evenodd_ls_v1';
+  const BET_STATE_KEY = 'djzc_evenodd_bet_state_v1';
   const STORES = ['participants', 'games', 'draft', 'rounds'];
   let db = null;
 
@@ -556,15 +557,62 @@
     bindStaticEvents();
   }
 
+  /* 未开局投注草稿：每次改动即写入 localStorage，离开页面 / 刷新 / 切标签回来自动恢复；开始本局成功后清空 */
+  function saveBetState() {
+    try {
+      const hasAny = state.selected.size > 0 || Object.keys(state.sides).length ||
+        Object.keys(state.stakes).length || Object.keys(state.topUps).length;
+      if (!hasAny) { global.localStorage.removeItem(BET_STATE_KEY); return; }
+      global.localStorage.setItem(BET_STATE_KEY, JSON.stringify({
+        selected: Array.from(state.selected),
+        sides: state.sides,
+        stakes: state.stakes,
+        topUps: state.topUps
+      }));
+    } catch (e) { /* 存储不可用时忽略 */ }
+  }
+
+  function restoreBetState() {
+    state.selected.clear();
+    state.sides = {};
+    state.stakes = {};
+    state.topUps = {};
+    try {
+      const raw = global.localStorage.getItem(BET_STATE_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (!saved || typeof saved !== 'object') return;
+      (Array.isArray(saved.selected) ? saved.selected : []).forEach(function (id) {
+        if (typeof id === 'string' && id) state.selected.add(id);
+      });
+      function isVal(v) { return typeof v === 'string' || typeof v === 'number'; }
+      if (saved.sides && typeof saved.sides === 'object') {
+        Object.keys(saved.sides).forEach(function (id) {
+          if (state.selected.has(id) && (saved.sides[id] === 'odd' || saved.sides[id] === 'even')) state.sides[id] = saved.sides[id];
+        });
+      }
+      if (saved.stakes && typeof saved.stakes === 'object') {
+        Object.keys(saved.stakes).forEach(function (id) {
+          if (state.selected.has(id) && isVal(saved.stakes[id])) state.stakes[id] = String(saved.stakes[id]);
+        });
+      }
+      if (saved.topUps && typeof saved.topUps === 'object') {
+        Object.keys(saved.topUps).forEach(function (id) {
+          if (state.selected.has(id) && isVal(saved.topUps[id])) state.topUps[id] = String(saved.topUps[id]);
+        });
+      }
+    } catch (e) { /* 草稿损坏则忽略，按空状态继续 */ }
+  }
+
   function resetBetSelection() {
     state.selected.clear();
     state.sides = {};
     state.stakes = {};
     state.topUps = {};
+    try { global.localStorage.removeItem(BET_STATE_KEY); } catch (e) { /* 忽略 */ }
   }
 
   function switchSubTab(tab) {
-    if (tab === 'bet') resetBetSelection();
     state.rosterEditId = '';
     state.subTab = tab;
     ['bet', 'settle', 'report', 'roster'].forEach(function (t) {
@@ -713,6 +761,7 @@
         delete state.sides[id]; delete state.stakes[id]; delete state.topUps[id];
         if (cb.checked) state.selected.add(id);
         else state.selected.delete(id);
+        saveBetState();
         renderBet();
       });
     });
@@ -725,6 +774,7 @@
     if (!chosen.length) {
       boardEl.classList.add('hidden');
       emptyEl.classList.remove('hidden');
+      saveBetState();
       return;
     }
     boardEl.classList.remove('hidden');
@@ -777,6 +827,7 @@
         const parts = b.dataset.eoSide.split('|');
         state.sides[parts[0]] = parts[1];
         state.selected.add(parts[0]);
+        saveBetState();
         renderBet();
       });
     });
@@ -799,14 +850,17 @@
           }
         }
         renderBalanceOnly();
+        saveBetState();
       });
     });
     boardEl.querySelectorAll('[data-eo-topup]').forEach(function (inp) {
       inp.addEventListener('input', function () {
         state.topUps[inp.dataset.eoTopup] = inp.value;
         renderBalanceOnly();
+        saveBetState();
       });
     });
+    saveBetState();
   }
 
   function renderBalanceOnly() {
@@ -1041,6 +1095,7 @@
         const p = await addParticipant(input.value);
         input.value = '';
         state.selected.add(p.id);
+        saveBetState();
         await refresh();
         toast('已加入单双名单：' + p.name);
       } catch (e) { toast(e.message); }
@@ -1051,6 +1106,7 @@
       if (e.target.checked) sortedParticipants().forEach(function (p) { state.selected.add(p.id); });
       else state.selected.clear();
       state.sides = {}; state.stakes = {}; state.topUps = {};
+      saveBetState();
       renderBet();
     });
     $('eo-btn-start').addEventListener('click', async function () {
@@ -1151,7 +1207,7 @@
     $('eo-roster-name').addEventListener('keydown', function (e) { if (e.key === 'Enter') quickAdd(this); });
     $('eo-btn-clear-roster').addEventListener('click', function () {
       confirmBox('一键清空单双名单？', '将删除单双名单库中的全部参与者及其积分；已有对局明细中的姓名快照保留。此操作不可撤销。', async function () {
-        try { await clearParticipants(); state.selected.clear(); state.sides = {}; state.stakes = {}; state.topUps = {}; await refresh(); toast('名单已清空'); }
+        try { await clearParticipants(); resetBetSelection(); await refresh(); toast('名单已清空'); }
         catch (e) { toast(e.message); }
       }, '清空名单');
     });
@@ -1161,6 +1217,7 @@
     if (state.ready) return;
     buildShell();
     state.ready = true;
+    restoreBetState();
     try { await refresh(); }
     catch (e) {
       $('eo-overview').innerHTML = '<div class="empty-text">单双数据读取失败：' + esc(e.message) + '</div>';
@@ -1168,7 +1225,6 @@
   }
   function onTab(tab) {
     if (tab === 'evenodd') {
-      resetBetSelection();
       if (!state.ready) init();
       else render();
     }
