@@ -52,7 +52,6 @@
   flex: 1; min-width: 0; font-weight: 600;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.eo-picker-score { flex: none; font-size: 12px; white-space: nowrap; }
 
 .eo-bet-thead { display: none; }
 .eo-bet-list { display: flex; flex-direction: column; gap: 8px; }
@@ -136,13 +135,12 @@ body.layout-desktop .eo-bet-thead {
 body.layout-desktop .eo-card-picker { margin: 0 !important; }
 body.layout-desktop .eo-card-picker .card-head { margin-bottom: 8px; }
 body.layout-desktop .eo-picker-list {
-  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
   gap: 6px; max-height: 180px; overflow-y: auto; padding-right: 4px;
 }
-body.layout-desktop .eo-picker-item { min-height: 32px; padding: 3px 8px; border-radius: 7px; }
+body.layout-desktop .eo-picker-item { min-height: 32px; padding: 3px 8px; border-radius: 7px; gap: 6px; }
 body.layout-desktop .eo-picker-item input[type="checkbox"] { width: 15px; height: 15px; }
 body.layout-desktop .eo-picker-name { font-size: 13px; }
-body.layout-desktop .eo-picker-score { font-size: 11px; }
 body.layout-desktop .eo-bet-head-col,
 body.layout-desktop .eo-bet-row {
   display: grid;
