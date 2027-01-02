@@ -35,6 +35,8 @@
 .eo-side-box.even { background: var(--even-bg); border-color: #dcc8f7; color: var(--even); }
 .eo-card-balance .balance-box { margin: 0 0 10px; }
 
+.eo-card-add .inline-add { margin-top: 0; }
+
 .eo-picker-list {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
   max-height: 240px; overflow-y: auto;
@@ -184,9 +186,10 @@ body.layout-desktop .eo-score-prefix { display: none; }
 body.layout-desktop .eo-side-btn { min-height: 30px; padding: 3px 6px; font-size: 12px; border-radius: 7px; }
 body.layout-desktop .setup-inputs label { display: block; font-size: 0; }
 body.layout-desktop .setup-inputs input { min-height: 30px; padding: 3px 8px; font-size: 13px; }
-body.layout-desktop .eo-card-bet .inline-add { margin-top: 0; }
-body.layout-desktop .eo-card-bet .inline-add input { min-height: 34px; padding: 5px 12px; }
-body.layout-desktop .eo-card-bet .inline-add .btn { min-height: 34px; }
+body.layout-desktop .eo-card-add { margin: 0 !important; }
+body.layout-desktop .eo-card-add .inline-add { margin-top: 0; }
+body.layout-desktop .eo-card-add .inline-add input { min-height: 34px; padding: 5px 12px; }
+body.layout-desktop .eo-card-add .inline-add .btn { min-height: 34px; }
 @media (min-width: 1024px) and (max-width: 1180px) {
   body.layout-desktop .eo-bet-head-col,
   body.layout-desktop .eo-bet-row {
