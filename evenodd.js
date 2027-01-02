@@ -952,7 +952,7 @@
   function renderPersonDetail() {
     const sel = $('eo-person-select');
     sel.innerHTML = state.participants.length
-      ? state.participants.map(function (p) {
+      ? sortedParticipants().map(function (p) {
           return '<option value="' + esc(p.id) + '">' + esc(p.name) + '（当前 ' + p.totalScore + ' 分）</option>';
         }).join('')
       : '<option value="">暂无参与者</option>';
