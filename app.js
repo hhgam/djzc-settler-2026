@@ -411,7 +411,9 @@
     return person.totalScore - delta;
   }
   function summaryRows() {
-    return state.participants.map(function (p) {
+    return state.participants.slice().sort(function (a, b) {
+      return String(a.name).localeCompare(String(b.name), 'zh-Hans-CN');
+    }).map(function (p) {
       let count = 0, stake = 0, topUp = 0;
       state.games.forEach(function (g) {
         const r = g.participants.find(function (x) { return x.id === p.id; });
