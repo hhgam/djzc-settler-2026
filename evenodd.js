@@ -1,4 +1,4 @@
-/* 单双计分器：独立本地数据空间，与原「点将出征（将军玩法）」完全隔离 */
+/* 单双计分器：独立本地数据空间与完整计分、结算、报表 */
 (function (global) {
   'use strict';
 
@@ -405,10 +405,6 @@
     const root = $('view-evenodd');
     root.innerHTML =
       '<div class="eo-topbar">' +
-        '<div class="eo-toolbar">' +
-          '<div><div class="card-kicker">单双玩法 · 对等投注，1:1 赔付</div><h2 class="eo-heading">单双计分器</h2></div>' +
-          '<button type="button" id="eo-btn-back" class="btn btn-ghost btn-sm">← 点将出征</button>' +
-        '</div>' +
         '<div class="eo-subnav" id="eo-subnav">' +
           '<button type="button" data-eo-tab="bet">投注开局</button>' +
           '<button type="button" data-eo-tab="settle">结算</button>' +
@@ -549,10 +545,6 @@
     });
     $('eo-subnav').querySelectorAll('[data-eo-tab]').forEach(function (b) {
       b.addEventListener('click', function () { switchSubTab(b.dataset.eoTab); });
-    });
-    $('eo-btn-back').addEventListener('click', function () {
-      const home = document.querySelector('.nav-item[data-tab="home"]');
-      if (home) home.click();
     });
     bindStaticEvents();
   }
