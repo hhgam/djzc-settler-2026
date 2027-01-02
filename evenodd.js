@@ -658,7 +658,10 @@
       });
     });
 
-    const chosen = state.participants.filter(function (p) { return state.selected.has(p.id); });
+    const byId = {};
+    state.participants.forEach(function (p) { byId[p.id] = p; });
+    const chosen = [];
+    state.selected.forEach(function (id) { if (byId[id]) chosen.push(byId[id]); });
     if (!chosen.length) {
       picker.innerHTML = '<div class="empty-text">请在上方「选择本局参与者」中勾选要投注的人。</div>';
       return;
