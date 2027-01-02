@@ -184,6 +184,10 @@ body.layout-desktop .eo-bet-row:last-child { border-bottom: none; }
 body.layout-desktop .eo-bet-row:hover { background: #f7faff; }
 body.layout-desktop .eo-bet-row.side-odd { border-left-color: var(--odd); }
 body.layout-desktop .eo-bet-row.side-even { border-left-color: var(--even); }
+/* 待选阵营：投入 / 上分在前，单双按钮在后 */
+body.layout-desktop .eo-bet-unassigned .eo-bet-row {
+  grid-template-columns: minmax(70px, 1fr) 54px 88px 88px 54px 54px;
+}
 body.layout-desktop .eo-bet-head,
 body.layout-desktop .eo-bet-controls,
 body.layout-desktop .eo-bet-pick,
@@ -209,6 +213,9 @@ body.layout-desktop .eo-card-add .inline-add .btn { min-height: 34px; }
   body.layout-desktop .eo-bet-row {
     grid-template-columns: minmax(60px, 1fr) 46px 46px 46px 74px 74px;
     gap: 4px; padding: 3px 6px;
+  }
+  body.layout-desktop .eo-bet-unassigned .eo-bet-row {
+    grid-template-columns: minmax(56px, 1fr) 44px 74px 74px 44px 44px;
   }
 }
 
