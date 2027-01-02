@@ -363,6 +363,192 @@
     return rec;
   }
 
+  /* ---------- 数据迁移：整库导出为 JSON 文件 / 从 JSON 文件导入覆盖 ---------- */
+  const EXPORT_APP = 'djzc-evenodd';
+
+  function downloadText(filename, text, mime) {
+    const blob = new Blob([text], { type: mime || 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1000);
+  }
+
+  async function buildExportData() {
+    const participants = await getAll('participants');
+    const games = await getAll('games');
+    const drafts = await getAll('draft');
+    const rounds = await getAll('rounds');
+    let betState = null;
+    try {
+      const raw = global.localStorage.getItem(BET_STATE_KEY);
+      if (raw) {
+        const bs = JSON.parse(raw);
+        if (bs && typeof bs === 'object') {
+          betState = { selected: bs.selected || [], sides: bs.sides || {}, stakes: bs.stakes || {}, topUps: bs.topUps || {} };
+        }
+      }
+    } catch (e) { betState = null; }
+    return {
+      app: EXPORT_APP,
+      schema: 1,
+      exportedAt: new Date().toISOString(),
+      participants: participants,
+      games: games,
+      drafts: drafts,
+      rounds: rounds,
+      betState: betState
+    };
+  }
+
+  function normalizeImport(obj) {
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return { error: '文件内容不是有效的数据' };
+    if (obj.app !== EXPORT_APP) return { error: '不是单双计分器导出的数据文件' };
+    if (!Array.isArray(obj.participants) || !Array.isArray(obj.games)) return { error: '文件缺少名单或对局数据' };
+
+    const participants = [], seenP = {};
+    obj.participants.forEach(function (x) {
+      if (!x || typeof x !== 'object') return;
+      const id = String(x.id == null ? '' : x.id).trim();
+      const name = String(x.name == null ? '' : x.name).trim();
+      if (!id || !name || seenP[id]) return;
+      seenP[id] = true;
+      const created = Number(x.createdAt) || 0;
+      participants.push({
+        id: id, name: name, totalScore: Math.round(Number(x.totalScore) || 0),
+        createdAt: created, updatedAt: Number(x.updatedAt) || created
+      });
+    });
+
+    const games = [], seenG = {};
+    obj.games.forEach(function (g) {
+      if (!g || typeof g !== 'object') return;
+      const gid = String(g.gameId == null ? '' : g.gameId).trim();
+      if (!gid || seenG[gid] || !Array.isArray(g.participants)) return;
+      seenG[gid] = true;
+      const rec = Object.assign({}, g, {
+        gameId: gid,
+        roundId: String(g.roundId == null ? '' : g.roundId),
+        gameNo: Math.round(Number(g.gameNo) || 0),
+        winnerSide: g.winnerSide === 'even' ? 'even' : 'odd',
+        createdAt: Number(g.createdAt) || 0,
+        participants: g.participants.filter(function (p) { return p && typeof p === 'object'; }).map(function (p) {
+          return {
+            id: String(p.id == null ? '' : p.id),
+            name: String(p.name == null ? '' : p.name),
+            side: p.side === 'even' ? 'even' : 'odd',
+            stake: Math.round(Number(p.stake) || 0),
+            topUp: Math.round(Number(p.topUp) || 0),
+            delta: Math.round(Number(p.delta) || 0),
+            scoreAfter: Math.round(Number(p.scoreAfter) || 0)
+          };
+        })
+      });
+      rec.loserSide = rec.winnerSide === 'odd' ? 'even' : 'odd';
+      games.push(rec);
+    });
+
+    const rounds = [], seenR = {};
+    (Array.isArray(obj.rounds) ? obj.rounds : []).forEach(function (r) {
+      if (!r || typeof r !== 'object') return;
+      const rid = String(r.roundId == null ? '' : r.roundId).trim();
+      if (!rid || seenR[rid]) return;
+      seenR[rid] = true;
+      rounds.push({
+        roundId: rid,
+        roundNo: Math.round(Number(r.roundNo) || 1),
+        startedAt: Number(r.startedAt) || 0,
+        closedAt: r.closedAt || null
+      });
+    });
+
+    let draft = null;
+    const rawDraft = Array.isArray(obj.drafts)
+      ? obj.drafts.find(function (x) { return x && x.key === 'current'; })
+      : (obj.draft && typeof obj.draft === 'object' ? obj.draft : null);
+    if (rawDraft && Array.isArray(rawDraft.participants)) {
+      const dps = rawDraft.participants.filter(function (p) { return p && typeof p === 'object'; }).map(function (p) {
+        return {
+          id: String(p.id == null ? '' : p.id),
+          name: String(p.name == null ? '' : p.name),
+          side: p.side === 'even' ? 'even' : 'odd',
+          stake: Math.round(Number(p.stake) || 0),
+          topUp: Math.round(Number(p.topUp) || 0)
+        };
+      });
+      if (dps.length) {
+        draft = {
+          key: 'current',
+          gameNo: Math.round(Number(rawDraft.gameNo) || 0),
+          startedAt: Number(rawDraft.startedAt) || 0,
+          participants: dps
+        };
+        if (rawDraft.roundId != null) draft.roundId = String(rawDraft.roundId);
+      }
+    }
+
+    let betState = null;
+    if (obj.betState && typeof obj.betState === 'object' && !Array.isArray(obj.betState)) {
+      const bs = obj.betState;
+      betState = {
+        selected: Array.isArray(bs.selected) ? bs.selected.filter(function (id) { return typeof id === 'string' && id; }) : [],
+        sides: (bs.sides && typeof bs.sides === 'object' && !Array.isArray(bs.sides)) ? bs.sides : {},
+        stakes: (bs.stakes && typeof bs.stakes === 'object' && !Array.isArray(bs.stakes)) ? bs.stakes : {},
+        topUps: (bs.topUps && typeof bs.topUps === 'object' && !Array.isArray(bs.topUps)) ? bs.topUps : {}
+      };
+    }
+
+    return { data: { participants: participants, games: games, rounds: rounds, draft: draft, betState: betState } };
+  }
+
+  async function importDataFile(clean) {
+    const d = await open();
+    const tx = d.transaction(['participants', 'games', 'draft', 'rounds'], 'readwrite');
+    const pStore = tx.objectStore('participants');
+    const gStore = tx.objectStore('games');
+    const dStore = tx.objectStore('draft');
+    const rStore = tx.objectStore('rounds');
+    pStore.clear(); gStore.clear(); dStore.clear(); rStore.clear();
+    clean.participants.forEach(function (p) { pStore.put(p); });
+    clean.games.forEach(function (g) { gStore.put(g); });
+    clean.rounds.forEach(function (r) { rStore.put(r); });
+    if (clean.draft) dStore.put(clean.draft);
+    await txDone(tx);
+
+    state.selected.clear();
+    state.sides = {};
+    state.stakes = {};
+    state.topUps = {};
+    state.personId = '';
+    state.rosterEditId = '';
+    try {
+      global.localStorage.removeItem(BET_STATE_KEY);
+      if (clean.betState) global.localStorage.setItem(BET_STATE_KEY, JSON.stringify(clean.betState));
+    } catch (e) { /* 忽略 */ }
+    restoreBetState();
+    await refresh();
+  }
+
+  function handleImportText(text) {
+    let obj;
+    try { obj = JSON.parse(text); }
+    catch (e) { toast('导入失败：文件不是有效的 JSON'); return; }
+    const res = normalizeImport(obj);
+    if (res.error) { toast('导入失败：' + res.error); return; }
+    const clean = res.data;
+    const extra = clean.draft ? '，另有进行中第 ' + clean.draft.gameNo + ' 局' : '';
+    confirmBox('导入数据并覆盖本机数据？',
+      '文件内共 ' + clean.participants.length + ' 位参与者、' + clean.games.length + ' 局已结算记录' + extra +
+      '。导入后将替换本浏览器现有的 ' + state.participants.length + ' 位参与者、' + state.games.length +
+      ' 局记录，且不可撤销。',
+      function () {
+        importDataFile(clean).then(function () {
+          toast('数据已导入：' + clean.participants.length + ' 人 · ' + clean.games.length + ' 局');
+        }).catch(function (e) { toast('导入失败：' + e.message); });
+      }, '确认导入');
+  }
+
   /* ---------- 界面与交互 ---------- */
   const state = {
     ready: false,
@@ -503,6 +689,15 @@
         '<div class="card eo-card-games">' +
           '<div class="card-head"><h2>逐局明细</h2><span class="muted">按局号倒序</span></div>' +
           '<div id="eo-report-games" class="games-list"></div>' +
+        '</div>' +
+        '<div class="card eo-card-data">' +
+          '<div class="card-head"><h2>数据迁移</h2><span class="muted">换设备 / 导出给别人</span></div>' +
+          '<p class="hint">「导出数据文件」生成一个 JSON 文件（名单与分数、已结算对局、进行中本局、未开局草稿）；对方在自己的系统里点「导入数据文件」选该文件即可恢复。导入会覆盖当前浏览器里的全部单双数据，不含授权信息。</p>' +
+          '<div class="btn-row">' +
+            '<button type="button" id="eo-btn-export-data" class="btn btn-secondary">导出数据文件</button>' +
+            '<button type="button" id="eo-btn-import-data" class="btn btn-secondary">导入数据文件</button>' +
+          '</div>' +
+          '<input type="file" id="eo-import-file" accept=".json,application/json" class="hidden">' +
         '</div>' +
         '<div class="card danger-zone">' +
           '<div class="card-head"><h2>结束本轮</h2></div>' +
@@ -1191,6 +1386,29 @@
       const safeName = person.name.replace(/[\\/:*?"<>|]/g, '_');
       DJ.downloadCSV('单双计分-' + safeName + '-个人明细.csv', rows);
       toast('已导出 ' + person.name + ' 的明细');
+    });
+    $('eo-btn-export-data').addEventListener('click', async function () {
+      try {
+        const data = await buildExportData();
+        const now = new Date();
+        const p2 = function (n) { return String(n).padStart(2, '0'); };
+        const stamp = now.getFullYear() + p2(now.getMonth() + 1) + p2(now.getDate()) + '-' + p2(now.getHours()) + p2(now.getMinutes());
+        downloadText('单双计分-数据-' + stamp + '.json', JSON.stringify(data, null, 1));
+        toast('数据已导出：' + data.participants.length + ' 人 · ' + data.games.length + ' 局');
+      } catch (e) { toast('导出失败：' + e.message); }
+    });
+    $('eo-btn-import-data').addEventListener('click', function () { $('eo-import-file').click(); });
+    $('eo-import-file').addEventListener('change', function () {
+      const input = this;
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function () {
+        input.value = '';
+        handleImportText(String(reader.result == null ? '' : reader.result));
+      };
+      reader.onerror = function () { input.value = ''; toast('读取文件失败'); };
+      reader.readAsText(file, 'utf-8');
     });
     $('eo-btn-clear-round').addEventListener('click', function () {
       confirmBox('清空单双本轮历史？', '将删除本轮全部单双对局记录与分数变化，单双名单库保留但积分归零，局号从第 1 局重新开始。此操作不可撤销，建议先导出 CSV。', async function () {
