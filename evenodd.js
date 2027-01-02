@@ -439,17 +439,34 @@
           '<div id="eo-picker-list" class="eo-picker-list"></div>' +
         '</div>' +
         '<div class="card eo-card-bet">' +
-          '<div class="card-head"><h2>本局投注明细</h2><span id="eo-bet-selected-meta" class="muted"></span></div>' +
-          '<div class="eo-bet-thead" id="eo-bet-thead">' +
-            '<div class="eo-bet-head-col">' +
-              '<span>参与者姓名 <em id="eo-bet-count" class="muted"></em></span>' +
-              '<span>当前分</span><span>单队</span><span>双队</span><span>投入分值</span><span>上分</span>' +
+          '<div class="card-head"><h2>本局投注明细</h2><span id="eo-bet-count" class="muted"></span></div>' +
+          '<div id="eo-bet-empty" class="empty-text">请在上方「选择本局参与者」中勾选要投注的人。</div>' +
+          '<div id="eo-bet-board" class="eo-bet-board hidden">' +
+            '<div class="eo-bet-unassigned" id="eo-bet-unassigned">' +
+              '<div class="eo-bet-group-head"><b>待选阵营</b><span id="eo-unassigned-meta" class="muted"></span></div>' +
+              '<div id="eo-bet-list-unassigned" class="eo-bet-list"></div>' +
             '</div>' +
-            '<div class="eo-bet-head-col" aria-hidden="true">' +
-              '<span>参与者姓名</span><span>当前分</span><span>单队</span><span>双队</span><span>投入分值</span><span>上分</span>' +
+            '<div class="eo-bet-cols">' +
+              '<div class="eo-bet-col eo-bet-col-odd">' +
+                '<div class="eo-bet-group-head"><b>单队</b><span id="eo-odd-meta" class="muted"></span></div>' +
+                '<div class="eo-bet-thead" aria-hidden="true">' +
+                  '<div class="eo-bet-head-col">' +
+                    '<span>参与者姓名</span><span>当前分</span><span>单队</span><span>双队</span><span>投入分值</span><span>上分</span>' +
+                  '</div>' +
+                '</div>' +
+                '<div id="eo-bet-list-odd" class="eo-bet-list"></div>' +
+              '</div>' +
+              '<div class="eo-bet-col eo-bet-col-even">' +
+                '<div class="eo-bet-group-head"><b>双队</b><span id="eo-even-meta" class="muted"></span></div>' +
+                '<div class="eo-bet-thead" aria-hidden="true">' +
+                  '<div class="eo-bet-head-col">' +
+                    '<span>参与者姓名</span><span>当前分</span><span>单队</span><span>双队</span><span>投入分值</span><span>上分</span>' +
+                  '</div>' +
+                '</div>' +
+                '<div id="eo-bet-list-even" class="eo-bet-list"></div>' +
+              '</div>' +
             '</div>' +
           '</div>' +
-          '<div id="eo-bet-list" class="eo-bet-list"></div>' +
         '</div>' +
       '</div>' +
       '<div class="eo-view hidden" id="eo-view-settle">' +
@@ -617,8 +634,29 @@
     } else banner.classList.add('hidden');
   }
 
+  function sortedParticipants() {
+    return state.participants.slice().sort(function (a, b) {
+      return String(a.name).localeCompare(String(b.name), 'zh-Hans-CN');
+    });
+  }
+
+  function updateBetSideMeta() {
+    let un = 0, oddN = 0, evenN = 0, oddSum = 0, evenSum = 0;
+    state.participants.forEach(function (p) {
+      if (!state.selected.has(p.id)) return;
+      const st = Math.round(Number(state.stakes[p.id]) || 0);
+      const s = state.sides[p.id];
+      if (s === 'odd') { oddN++; oddSum += st; }
+      else if (s === 'even') { evenN++; evenSum += st; }
+      else un++;
+    });
+    const um = $('eo-unassigned-meta'); if (um) um.textContent = un ? un + ' 人 · 请选单队或双队' : '';
+    const om = $('eo-odd-meta'); if (om) om.textContent = oddN ? oddN + ' 人 · 合计 ' + oddSum + ' 分' : '';
+    const em = $('eo-even-meta'); if (em) em.textContent = evenN ? evenN + ' 人 · 合计 ' + evenSum + ' 分' : '';
+  }
+
   function renderBet() {
-    const picker = $('eo-bet-list');
+    const boardEl = $('eo-bet-board');
     const t = sideTotals();
     $('eo-odd-total').textContent = t.odd;
     $('eo-even-total').textContent = t.even;
@@ -658,17 +696,16 @@
     $('eo-pick-all-text').textContent = pickAll.checked ? '取消全选' : '全选';
     const counter = $('eo-bet-count');
     if (counter) counter.textContent = '已选 ' + state.selected.size + ' / 共 ' + total + ' 人';
-    const meta = $('eo-bet-selected-meta');
-    if (meta) meta.textContent = '仅显示上方已勾选的 ' + state.selected.size + ' 人';
 
+    const ordered = sortedParticipants();
     const pickList = $('eo-picker-list');
-    pickList.innerHTML = total ? state.participants.map(function (p) {
+    pickList.innerHTML = total ? ordered.map(function (p) {
       const on = state.selected.has(p.id);
       return '<label class="eo-picker-item' + (on ? ' selected' : '') + '">' +
         '<input type="checkbox" data-eo-pick="' + esc(p.id) + '"' + (on ? ' checked' : '') + '>' +
         '<span class="eo-picker-name">' + esc(p.name) + '</span>' +
       '</label>';
-    }).join('') : '<div class="empty-text">名单为空，请在下方直接录入参与者姓名。</div>';
+    }).join('') : '<div class="empty-text">名单为空，请先在上方录入参与者姓名。</div>';
     pickList.querySelectorAll('[data-eo-pick]').forEach(function (cb) {
       cb.addEventListener('change', function () {
         const id = cb.dataset.eoPick;
@@ -684,11 +721,16 @@
     state.participants.forEach(function (p) { byId[p.id] = p; });
     const chosen = [];
     state.selected.forEach(function (id) { if (byId[id]) chosen.push(byId[id]); });
+    const emptyEl = $('eo-bet-empty');
     if (!chosen.length) {
-      picker.innerHTML = '<div class="empty-text">请在上方「选择本局参与者」中勾选要投注的人。</div>';
+      boardEl.classList.add('hidden');
+      emptyEl.classList.remove('hidden');
       return;
     }
-    picker.innerHTML = chosen.map(function (p) {
+    boardEl.classList.remove('hidden');
+    emptyEl.classList.add('hidden');
+
+    function rowHtml(p) {
       const side = state.sides[p.id] || '';
       const st = state.stakes[p.id] == null ? '' : state.stakes[p.id];
       const need = Math.max(0, Math.round(Number(st) || 0) - p.totalScore);
@@ -712,8 +754,25 @@
           '</div>' +
         '</div>' +
       '</div>';
-    }).join('');
-    picker.querySelectorAll('[data-eo-side]').forEach(function (b) {
+    }
+
+    // 左右分栏：左栏只放「单队」，右栏只放「双队」；已勾选但未选阵营的暂放上方「待选阵营」
+    const groups = { un: [], odd: [], even: [] };
+    chosen.forEach(function (p) {
+      const s = state.sides[p.id];
+      if (s === 'odd') groups.odd.push(p);
+      else if (s === 'even') groups.even.push(p);
+      else groups.un.push(p);
+    });
+    $('eo-bet-list-unassigned').innerHTML = groups.un.map(rowHtml).join('');
+    $('eo-bet-unassigned').classList.toggle('hidden', !groups.un.length);
+    $('eo-bet-list-odd').innerHTML = groups.odd.length ? groups.odd.map(rowHtml).join('')
+      : '<div class="empty-text eo-bet-none">暂无 · 给参与者点「单队」即可加入</div>';
+    $('eo-bet-list-even').innerHTML = groups.even.length ? groups.even.map(rowHtml).join('')
+      : '<div class="empty-text eo-bet-none">暂无 · 给参与者点「双队」即可加入</div>';
+    updateBetSideMeta();
+
+    boardEl.querySelectorAll('[data-eo-side]').forEach(function (b) {
       b.addEventListener('click', function () {
         const parts = b.dataset.eoSide.split('|');
         state.sides[parts[0]] = parts[1];
@@ -721,7 +780,7 @@
         renderBet();
       });
     });
-    picker.querySelectorAll('[data-eo-stake]').forEach(function (inp) {
+    boardEl.querySelectorAll('[data-eo-stake]').forEach(function (inp) {
       inp.addEventListener('input', function () {
         const id = inp.dataset.eoStake;
         state.stakes[id] = inp.value;
@@ -742,7 +801,7 @@
         renderBalanceOnly();
       });
     });
-    picker.querySelectorAll('[data-eo-topup]').forEach(function (inp) {
+    boardEl.querySelectorAll('[data-eo-topup]').forEach(function (inp) {
       inp.addEventListener('input', function () {
         state.topUps[inp.dataset.eoTopup] = inp.value;
         renderBalanceOnly();
@@ -754,6 +813,7 @@
     const t = sideTotals();
     $('eo-odd-total').textContent = t.odd;
     $('eo-even-total').textContent = t.even;
+    updateBetSideMeta();
     const box = $('eo-balance'), btn = $('eo-btn-start');
     if (state.draft) return;
     if (t.count < 2) {
@@ -988,7 +1048,7 @@
     $('eo-btn-add').addEventListener('click', function () { quickAdd($('eo-new-name')); });
     $('eo-new-name').addEventListener('keydown', function (e) { if (e.key === 'Enter') quickAdd(this); });
     $('eo-pick-all').addEventListener('change', function (e) {
-      if (e.target.checked) state.participants.forEach(function (p) { state.selected.add(p.id); });
+      if (e.target.checked) sortedParticipants().forEach(function (p) { state.selected.add(p.id); });
       else state.selected.clear();
       state.sides = {}; state.stakes = {}; state.topUps = {};
       renderBet();
