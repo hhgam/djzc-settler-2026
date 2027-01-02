@@ -6,8 +6,7 @@
   --even-bg: #f2eafd;
 }
 
-.eo-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 16px 8px; }
-.eo-heading { margin: 2px 0 0; font-size: 20px; letter-spacing: 1px; }
+.eo-topbar { padding-top: 4px; }
 .eo-subnav {
   display: flex; gap: 6px; padding: 0 16px 10px;
   overflow-x: auto; -webkit-overflow-scrolling: touch;
@@ -95,19 +94,16 @@
 
 /* ===== 桌面端高密度界面：一人一行表格，尽量一屏容纳更多参与者 ===== */
 body.layout-desktop.eo-active .bottom-nav { display: none; }
-body.layout-desktop.eo-active .app-shell { padding-bottom: 0; }
+body.layout-desktop.eo-active .app-shell { padding-bottom: 24px; }
 body.layout-desktop.eo-active .app-header { padding: 0; align-items: center; }
 body.layout-desktop.eo-active .app-header h1 { font-size: 17px; }
 body.layout-desktop.eo-active .header-meta { display: none; }
 
-/* 顶部工具与子导航合并为一行 */
+/* 顶部子导航：与页面标题、授权徽标同一视觉行 */
 body.layout-desktop .eo-topbar {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding: 6px 0 8px; border-bottom: 1px solid var(--line);
+  padding: 4px 0 8px; border-bottom: 1px solid var(--line);
 }
-body.layout-desktop .eo-toolbar { padding: 0; gap: 12px; }
-body.layout-desktop .eo-toolbar .card-kicker { display: none; }
-body.layout-desktop .eo-heading { font-size: 19px; margin: 0; }
 body.layout-desktop .eo-subnav { padding: 0; gap: 8px; overflow: visible; }
 body.layout-desktop .eo-subnav button { flex: none; min-width: 88px; min-height: 34px; padding: 5px 14px; font-size: 13px; }
 body.layout-desktop .eo-view { padding: 0; }
