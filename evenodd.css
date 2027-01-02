@@ -228,3 +228,18 @@ body.layout-desktop .eo-card-games .game-line span:first-child {
   min-width: 0; overflow: hidden; text-overflow: ellipsis;
 }
 body.layout-desktop .eo-card-games .game-line span:last-child { flex: none; }
+
+/* 名单：行内修改人名 */
+#eo-roster-list .score-name { white-space: nowrap; }
+.eo-rename-input {
+  flex: 1 1 auto; width: auto; min-width: 0; padding: 6px 10px;
+  font-weight: 600;
+}
+.eo-rename-actions { display: flex; align-items: center; gap: 6px; flex: none; }
+body.layout-desktop #eo-roster-list.score-list {
+  grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+}
+body.layout-desktop #eo-roster-list .score-item { gap: 6px; }
+body.layout-desktop #eo-roster-list .score-value { font-size: 15px; }
+body.layout-desktop #eo-roster-list .btn-sm { padding-left: 8px; padding-right: 8px; }
+body.layout-desktop .eo-rename-input { min-height: 36px; font-size: 13px; }
