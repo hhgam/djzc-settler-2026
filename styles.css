@@ -68,7 +68,7 @@ input:disabled::placeholder { color: #9aa6b8; }
 .alert-info { background: var(--secondary); color: var(--primary); }
 .alert-danger { background: var(--danger-bg); color: var(--danger); }
 
-.app-shell { max-width: 760px; margin: 0 auto; padding-bottom: calc(78px + env(safe-area-inset-bottom)); }
+.app-shell { max-width: 760px; margin: 0 auto; padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
 .app-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 16px 12px; }
 .app-header h1 { font-size: 20px; margin: 0; letter-spacing: 1px; }
 .header-meta { font-size: 12px; color: var(--muted); }
@@ -170,7 +170,7 @@ th { color: var(--muted); font-weight: 600; }
 .modal-box p { margin: 0 0 18px; color: var(--muted); font-size: 14px; }
 .modal-actions { display: flex; gap: 10px; }
 .modal-actions .btn { flex: 1; }
-.toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); background: #182135; color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 13px; z-index: 60; max-width: 90vw; text-align: center; }
+.toast { position: fixed; left: 50%; bottom: 32px; transform: translateX(-50%); background: #182135; color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 13px; z-index: 60; max-width: 90vw; text-align: center; }
 
 @media (min-width: 720px) {
   .app-header { padding-top: 22px; }
