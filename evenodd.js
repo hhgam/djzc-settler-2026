@@ -917,7 +917,7 @@
     return person.totalScore - delta;
   }
   function summaryRows() {
-    return state.participants.map(function (p) {
+    return sortedParticipants().map(function (p) {
       let count = 0, stake = 0, topUp = 0;
       state.games.forEach(function (g) {
         const r = g.participants.find(function (x) { return x.id === p.id; });
