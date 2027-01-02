@@ -407,16 +407,18 @@
           '<div id="eo-balance" class="balance-box"></div>' +
           '<button type="button" id="eo-btn-start" class="btn btn-primary btn-lg btn-block" disabled>开始本局</button>' +
         '</div>' +
+        '<div class="card eo-card-picker">' +
+          '<div class="card-head"><h2>选择本局参与者</h2><label class="check-all"><input type="checkbox" id="eo-pick-all"><span id="eo-pick-all-text">全选</span></label></div>' +
+          '<div id="eo-picker-list" class="eo-picker-list"></div>' +
+        '</div>' +
         '<div class="card eo-card-bet">' +
-          '<div class="card-head"><h2>参与者与阵营投注</h2><label class="check-all"><input type="checkbox" id="eo-select-all"><span id="eo-select-all-text">全选</span></label></div>' +
+          '<div class="card-head"><h2>本局投注明细</h2><span id="eo-bet-selected-meta" class="muted"></span></div>' +
           '<div class="eo-bet-thead" id="eo-bet-thead">' +
             '<div class="eo-bet-head-col">' +
-              '<label class="check-all" title="全选 / 取消全选"><input type="checkbox" id="eo-thead-select-all"><span>全选</span></label>' +
               '<span>参与者姓名 <em id="eo-bet-count" class="muted"></em></span>' +
               '<span>当前分</span><span>单队</span><span>双队</span><span>投入分值</span><span>上分</span>' +
             '</div>' +
             '<div class="eo-bet-head-col" aria-hidden="true">' +
-              '<span class="eo-head-spacer"></span>' +
               '<span>参与者姓名</span><span>当前分</span><span>单队</span><span>双队</span><span>投入分值</span><span>上分</span>' +
             '</div>' +
           '</div>' +
@@ -514,7 +516,15 @@
     bindStaticEvents();
   }
 
+  function resetBetSelection() {
+    state.selected.clear();
+    state.sides = {};
+    state.stakes = {};
+    state.topUps = {};
+  }
+
   function switchSubTab(tab) {
+    if (tab === 'bet') resetBetSelection();
     state.subTab = tab;
     ['bet', 'settle', 'report', 'roster'].forEach(function (t) {
       $('eo-view-' + t).classList.toggle('hidden', t !== tab);
@@ -595,7 +605,7 @@
       btn.disabled = true;
     } else if (t.count < 2) {
       box.className = 'balance-box';
-      box.textContent = '请勾选至少 2 位参与者，分别为其选择单队或双队并录入投入分值。';
+      box.textContent = '请在上方「选择本局参与者」中勾选至少 2 人，再在下方为其选择单队/双队并录入投入分值。';
       btn.disabled = true;
     } else if (t.missingSide > 0) {
       box.className = 'balance-box bad';
@@ -617,61 +627,66 @@
     }
 
     const total = state.participants.length;
-    const all = $('eo-select-all');
-    all.disabled = !total;
-    all.checked = total > 0 && state.selected.size === total;
-    all.indeterminate = state.selected.size > 0 && state.selected.size < total;
-    $('eo-select-all-text').textContent = all.checked ? '取消全选' : '全选';
-    const headAll = $('eo-thead-select-all');
-    if (headAll) {
-      headAll.disabled = !total;
-      headAll.checked = all.checked;
-      headAll.indeterminate = all.indeterminate;
-    }
+    const pickAll = $('eo-pick-all');
+    pickAll.disabled = !total;
+    pickAll.checked = total > 0 && state.selected.size === total;
+    pickAll.indeterminate = state.selected.size > 0 && state.selected.size < total;
+    $('eo-pick-all-text').textContent = pickAll.checked ? '取消全选' : '全选';
     const counter = $('eo-bet-count');
     if (counter) counter.textContent = '已选 ' + state.selected.size + ' / 共 ' + total + ' 人';
+    const meta = $('eo-bet-selected-meta');
+    if (meta) meta.textContent = '仅显示上方已勾选的 ' + state.selected.size + ' 人';
 
-    if (!state.participants.length) {
-      picker.innerHTML = '<div class="empty-text">名单为空，请在下方直接录入参与者姓名。</div>';
+    const pickList = $('eo-picker-list');
+    pickList.innerHTML = total ? state.participants.map(function (p) {
+      const on = state.selected.has(p.id);
+      return '<label class="eo-picker-item' + (on ? ' selected' : '') + '">' +
+        '<input type="checkbox" data-eo-pick="' + esc(p.id) + '"' + (on ? ' checked' : '') + '>' +
+        '<span class="eo-picker-name">' + esc(p.name) + '</span>' +
+        '<span class="eo-picker-score muted">' + DJ.fmtScore(p.totalScore) + ' 分</span>' +
+      '</label>';
+    }).join('') : '<div class="empty-text">名单为空，请在下方直接录入参与者姓名。</div>';
+    pickList.querySelectorAll('[data-eo-pick]').forEach(function (cb) {
+      cb.addEventListener('change', function () {
+        const id = cb.dataset.eoPick;
+        // 每次选中/取消都清掉该人上次单双阵营与投分，不保留历史选择
+        delete state.sides[id]; delete state.stakes[id]; delete state.topUps[id];
+        if (cb.checked) state.selected.add(id);
+        else state.selected.delete(id);
+        renderBet();
+      });
+    });
+
+    const chosen = state.participants.filter(function (p) { return state.selected.has(p.id); });
+    if (!chosen.length) {
+      picker.innerHTML = '<div class="empty-text">请在上方「选择本局参与者」中勾选要投注的人。</div>';
       return;
     }
-    picker.innerHTML = state.participants.map(function (p) {
-      const on = state.selected.has(p.id);
+    picker.innerHTML = chosen.map(function (p) {
       const side = state.sides[p.id] || '';
       const st = state.stakes[p.id] == null ? '' : state.stakes[p.id];
       const need = Math.max(0, Math.round(Number(st) || 0) - p.totalScore);
       const allow = need > 0;
       if (!allow) delete state.topUps[p.id];
       const tu = allow && state.topUps[p.id] != null ? state.topUps[p.id] : '';
-      return '<div class="eo-bet-row' + (on ? ' selected' : '') + (side ? ' side-' + side : '') + '">' +
+      return '<div class="eo-bet-row' + (side ? ' side-' + side : '') + '">' +
         '<div class="eo-bet-head">' +
-          '<label class="eo-bet-pick"><input type="checkbox" data-eo-pick="' + esc(p.id) + '"' + (on ? ' checked' : '') + '>' +
-            '<span>' + esc(p.name) + '</span></label>' +
+          '<span class="eo-bet-pick"><span>' + esc(p.name) + '</span></span>' +
           '<span class="muted eo-score-now"><span class="eo-score-prefix">现有 </span>' + DJ.fmtScore(p.totalScore) + ' 分</span>' +
         '</div>' +
-        (on ?
-          '<div class="eo-bet-controls">' +
-            '<div class="eo-side-pick">' +
-              '<button type="button" data-eo-side="' + esc(p.id) + '|odd" class="eo-side-btn' + (side === 'odd' ? ' active odd' : '') + '">单队</button>' +
-              '<button type="button" data-eo-side="' + esc(p.id) + '|even" class="eo-side-btn' + (side === 'even' ? ' active even' : '') + '">双队</button>' +
-            '</div>' +
-            '<div class="setup-inputs">' +
-              '<label>投入分值<input type="number" min="1" step="1" data-eo-stake="' + esc(p.id) + '" value="' + esc(st) + '" placeholder="投入"></label>' +
-              '<label>上分<input type="number" min="0" step="1" data-eo-topup="' + esc(p.id) + '" value="' + esc(tu) + '"' +
-                (allow ? '' : ' disabled') + ' placeholder="' + (allow ? '至少 ' + need : '无需上分') + '"></label>' +
-            '</div>' +
-          '</div>' : '') +
-        '</div>';
+        '<div class="eo-bet-controls">' +
+          '<div class="eo-side-pick">' +
+            '<button type="button" data-eo-side="' + esc(p.id) + '|odd" class="eo-side-btn' + (side === 'odd' ? ' active odd' : '') + '">单队</button>' +
+            '<button type="button" data-eo-side="' + esc(p.id) + '|even" class="eo-side-btn' + (side === 'even' ? ' active even' : '') + '">双队</button>' +
+          '</div>' +
+          '<div class="setup-inputs">' +
+            '<label>投入分值<input type="number" min="1" step="1" data-eo-stake="' + esc(p.id) + '" value="' + esc(st) + '" placeholder="投入"></label>' +
+            '<label>上分<input type="number" min="0" step="1" data-eo-topup="' + esc(p.id) + '" value="' + esc(tu) + '"' +
+              (allow ? '' : ' disabled') + ' placeholder="' + (allow ? '至少 ' + need : '无需上分') + '"></label>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
     }).join('');
-
-    picker.querySelectorAll('[data-eo-pick]').forEach(function (cb) {
-      cb.addEventListener('change', function () {
-        const id = cb.dataset.eoPick;
-        if (cb.checked) state.selected.add(id);
-        else state.selected.delete(id);
-        renderBet();
-      });
-    });
     picker.querySelectorAll('[data-eo-side]').forEach(function (b) {
       b.addEventListener('click', function () {
         const parts = b.dataset.eoSide.split('|');
@@ -893,13 +908,12 @@
     }
     $('eo-btn-add').addEventListener('click', function () { quickAdd($('eo-new-name')); });
     $('eo-new-name').addEventListener('keydown', function (e) { if (e.key === 'Enter') quickAdd(this); });
-    function toggleSelectAll(e) {
+    $('eo-pick-all').addEventListener('change', function (e) {
       if (e.target.checked) state.participants.forEach(function (p) { state.selected.add(p.id); });
       else state.selected.clear();
+      state.sides = {}; state.stakes = {}; state.topUps = {};
       renderBet();
-    }
-    $('eo-select-all').addEventListener('change', toggleSelectAll);
-    $('eo-thead-select-all').addEventListener('change', toggleSelectAll);
+    });
     $('eo-btn-start').addEventListener('click', async function () {
       const entries = [];
       for (const id of state.selected) {
@@ -918,7 +932,7 @@
       const nextNo = state.games.length ? state.games[0].gameNo + 1 : 1;
       try {
         await startGame(entries, nextNo);
-        state.selected.clear(); state.stakes = {}; state.topUps = {};
+        resetBetSelection();
         await refresh();
         switchSubTab('settle');
         toast('第 ' + nextNo + ' 局已开局，请指定单赢或双赢');
@@ -1014,8 +1028,11 @@
     }
   }
   function onTab(tab) {
-    if (tab === 'evenodd' && !state.ready) init();
-    else if (tab === 'evenodd') render();
+    if (tab === 'evenodd') {
+      resetBetSelection();
+      if (!state.ready) init();
+      else render();
+    }
   }
 
   global.DJEvenOdd = { init: init, onTab: onTab, refresh: refresh };
