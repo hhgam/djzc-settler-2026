@@ -64,11 +64,13 @@
 
   function switchTab(tab) {
     state.tab = tab;
+    document.body.classList.toggle('eo-active', tab === 'evenodd');
     document.querySelectorAll('.view').forEach(function (el) { el.classList.add('hidden'); });
     $('view-' + tab).classList.remove('hidden');
     document.querySelectorAll('.nav-item').forEach(function (b) {
       b.classList.toggle('active', b.dataset.tab === tab);
     });
+    if (window.DJEvenOdd) window.DJEvenOdd.onTab(tab);
     renderAll();
   }
   document.querySelectorAll('.nav-item').forEach(function (b) {
@@ -149,10 +151,13 @@
   }
   function renderHeader() {
     const lic = DJAuth.getLocal();
-    $('header-meta').textContent = '本轮已结算 ' + state.games.length + ' 局' +
-      (state.draft ? ' · 有未结算本局' : '');
+    $('header-meta').textContent = state.tab === 'evenodd'
+      ? '单双玩法 · 独立计分与报表'
+      : '本轮已结算 ' + state.games.length + ' 局' +
+        (state.draft ? ' · 有未结算本局' : '');
     $('license-badge').textContent = lic ? ('授权至 ' + new Date(lic.expireAt).toLocaleDateString('zh-CN')) : '未授权';
     const notice = $('global-notice');
+    if (state.tab === 'evenodd') { notice.classList.add('hidden'); return; }
     const pending = state.draft ? '本局已开局，请到「结算」判定将军输赢或放弃本局。' : '';
     const text = [state.remind, state.notice, pending].filter(Boolean).join(' ');
     if (text) { notice.textContent = text; notice.classList.remove('hidden'); }
@@ -594,13 +599,17 @@
   $('btn-go-setup').addEventListener('click', function () { switchTab('setup'); });
   $('btn-go-settle').addEventListener('click', function () { switchTab('settle'); });
   $('btn-go-report').addEventListener('click', function () { switchTab('report'); });
+  $('btn-go-evenodd').addEventListener('click', function () { switchTab('evenodd'); });
 
   /* ---------- 启动 ---------- */
   async function enterApp(notice) {
     state.notice = notice || '';
     $('view-activate').classList.add('hidden');
     $('app-shell').classList.remove('hidden');
-    try { await refresh(); }
+    try {
+      await refresh();
+      if (window.DJEvenOdd) await window.DJEvenOdd.init();
+    }
     catch (e) {
       state.notice = '业务数据读取失败：' + e.message + '。请检查浏览器是否允许本地存储，或换用常规浏览器窗口打开。';
       renderHeader();

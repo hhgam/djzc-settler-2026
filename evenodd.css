@@ -1,0 +1,186 @@
+/* 单双计分器样式：沿用主题变量，独立命名空间 eo- */
+:root {
+  --odd: #2454d6;
+  --odd-bg: #eaf0ff;
+  --even: #7a3ec8;
+  --even-bg: #f2eafd;
+}
+
+.eo-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 16px 8px; }
+.eo-heading { margin: 2px 0 0; font-size: 20px; letter-spacing: 1px; }
+.eo-subnav {
+  display: flex; gap: 6px; padding: 0 16px 10px;
+  overflow-x: auto; -webkit-overflow-scrolling: touch;
+}
+.eo-subnav button {
+  flex: 1 0 auto; min-height: 38px; padding: 6px 14px; border-radius: 9px;
+  border: 1px solid var(--line); background: var(--card); color: var(--muted);
+  font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;
+}
+.eo-subnav button.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+.eo-view { padding: 0 16px; }
+.eo-overview { display: flex; flex-wrap: wrap; gap: 8px; }
+.eo-overview .person-stat { flex: 1 1 100px; }
+.eo-draft-banner {
+  margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+  background: var(--general-bg); color: var(--general); font-size: 13px;
+}
+.eo-side-totals { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.eo-side-box {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 10px; border-radius: 10px; font-size: 12px; border: 1px solid var(--line);
+}
+.eo-side-box b { font-size: 22px; font-variant-numeric: tabular-nums; }
+.eo-side-box.odd { background: var(--odd-bg); border-color: #c6d6fb; color: var(--odd); }
+.eo-side-box.even { background: var(--even-bg); border-color: #dcc8f7; color: var(--even); }
+.eo-card-balance .balance-box { margin: 0 0 10px; }
+
+.eo-bet-thead { display: none; }
+.eo-bet-list { display: flex; flex-direction: column; gap: 8px; }
+.eo-bet-row { border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
+.eo-bet-row.selected { border-color: #b7c8ee; background: #fbfcff; }
+.eo-bet-row.side-odd { border-left: 3px solid var(--odd); }
+.eo-bet-row.side-even { border-left: 3px solid var(--even); }
+.eo-bet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.eo-bet-pick { display: flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer; }
+.eo-bet-pick input[type="checkbox"] { width: 20px; height: 20px; flex: none; margin: 0; }
+.eo-bet-controls { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+.eo-side-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.eo-side-btn {
+  min-height: 38px; border-radius: 9px; border: 1px solid var(--line);
+  background: #fff; color: var(--muted); font-weight: 600; cursor: pointer;
+}
+.eo-side-btn.active.odd { background: var(--odd); border-color: var(--odd); color: #fff; }
+.eo-side-btn.active.even { background: var(--even); border-color: var(--even); color: #fff; }
+
+.eo-settle-sides { display: flex; flex-direction: column; gap: 10px; }
+.eo-settle-sum {
+  padding: 10px 12px; border-radius: 10px; background: #f7f9fd;
+  border: 1px solid var(--line); font-size: 14px; text-align: center;
+}
+.eo-settle-sum b { font-size: 18px; font-variant-numeric: tabular-nums; }
+.eo-set-side { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.eo-set-side.odd { border-color: #c6d6fb; background: var(--odd-bg); }
+.eo-set-side.even { border-color: #dcc8f7; background: var(--even-bg); }
+.eo-set-side-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 14px; }
+.eo-set-side.odd .eo-set-side-head { color: var(--odd); }
+.eo-set-side.even .eo-set-side-head { color: var(--even); }
+
+/* ===== 桌面端高密度界面：一人一行表格，尽量一屏容纳更多参与者 ===== */
+body.layout-desktop.eo-active .bottom-nav { display: none; }
+body.layout-desktop.eo-active .app-shell { padding-bottom: 0; }
+body.layout-desktop.eo-active .app-header { padding: 0; align-items: center; }
+body.layout-desktop.eo-active .app-header h1 { font-size: 17px; }
+body.layout-desktop.eo-active .header-meta { display: none; }
+
+/* 顶部工具与子导航合并为一行 */
+body.layout-desktop .eo-topbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 1px 0; border-bottom: 1px solid var(--line);
+}
+body.layout-desktop .eo-toolbar { padding: 0; gap: 12px; }
+body.layout-desktop .eo-toolbar .card-kicker { display: none; }
+body.layout-desktop .eo-heading { font-size: 19px; margin: 0; }
+body.layout-desktop .eo-subnav { padding: 0; gap: 6px; overflow: visible; }
+body.layout-desktop .eo-subnav button { flex: none; min-width: 84px; min-height: 26px; padding: 2px 12px; font-size: 13px; }
+body.layout-desktop .eo-view { padding: 0; }
+body.layout-desktop #view-evenodd > .eo-view > .card { padding: 8px 12px; margin-bottom: 8px; }
+
+/* 校验条压缩为一行：单队合计 / 双队合计 / 校验提示 / 开始本局 */
+body.layout-desktop #eo-view-bet { display: flex; flex-direction: column; gap: 5px; }
+body.layout-desktop #eo-view-bet .eo-card-overview { display: none; }
+body.layout-desktop .eo-card-balance {
+  display: flex; align-items: center; gap: 10px; margin: 0 !important; padding: 3px 12px !important;
+}
+body.layout-desktop .eo-card-balance .card-head { display: none; }
+body.layout-desktop .eo-side-totals { display: flex; gap: 8px; margin: 0; flex: none; }
+body.layout-desktop .eo-side-box {
+  flex-direction: row; align-items: baseline; gap: 6px; padding: 4px 12px;
+  min-height: 30px; border-radius: 8px;
+}
+body.layout-desktop .eo-side-box b { font-size: 17px; }
+body.layout-desktop .eo-card-balance .balance-box {
+  flex: 1; margin: 0; padding: 4px 12px; min-height: 30px;
+  display: flex; align-items: center;
+}
+body.layout-desktop .eo-card-balance #eo-btn-start {
+  width: auto; min-width: 128px; min-height: 30px; margin: 0; font-size: 14px;
+}
+
+/* 投注表：表头常驻，表体内部滚动，行高 32px */
+body.layout-desktop .eo-card-bet { margin: 0 !important; display: flex; flex-direction: column; }
+body.layout-desktop .eo-card-bet > .card-head { display: none; }
+body.layout-desktop .eo-bet-thead,
+body.layout-desktop .eo-bet-row {
+  display: grid;
+  grid-template-columns: 28px minmax(90px, 1fr) 84px 60px 60px 84px 84px minmax(110px, .4fr);
+  align-items: center; gap: 6px; padding: 2px 8px;
+}
+body.layout-desktop .eo-bet-thead {
+  min-height: 24px; font-size: 12px; color: var(--muted); font-weight: 600;
+  background: #f7f9fd; border: 1px solid var(--line); border-bottom: none;
+  border-radius: 8px 8px 0 0;
+}
+body.layout-desktop .eo-bet-thead .check-all { gap: 5px; font-size: 12px; }
+body.layout-desktop .eo-bet-thead .check-all span { display: none; }
+body.layout-desktop .eo-bet-thead .check-all input { width: 15px; height: 15px; }
+body.layout-desktop .eo-bet-thead span:last-child { text-align: right; }
+body.layout-desktop .eo-bet-list {
+  display: flex; flex-direction: column; gap: 0;
+  max-height: calc(100vh - 225px); overflow-y: auto;
+  border: 1px solid var(--line); border-radius: 0 0 8px 8px;
+}
+body.layout-desktop .eo-bet-row {
+  height: 30px; min-height: 30px; overflow: hidden;
+  border: none; border-bottom: 1px solid var(--line);
+  border-radius: 0; background: #fff;
+}
+body.layout-desktop .eo-bet-row:last-child { border-bottom: none; }
+body.layout-desktop .eo-bet-row:hover { background: #f7faff; }
+body.layout-desktop .eo-bet-row.side-odd { border-left: 3px solid var(--odd); padding-left: 5px; }
+body.layout-desktop .eo-bet-row.side-even { border-left: 3px solid var(--even); padding-left: 5px; }
+body.layout-desktop .eo-bet-head,
+body.layout-desktop .eo-bet-controls,
+body.layout-desktop .eo-bet-pick,
+body.layout-desktop .eo-side-pick,
+body.layout-desktop .setup-inputs { display: contents; }
+body.layout-desktop .eo-bet-pick input[type="checkbox"] { width: 15px; height: 15px; margin: 0; }
+body.layout-desktop .eo-bet-pick span {
+  font-size: 13px; font-weight: 600; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
+}
+body.layout-desktop .eo-score-now {
+  font-size: 12px; text-align: right; white-space: nowrap;
+}
+body.layout-desktop .eo-score-prefix { display: none; }
+body.layout-desktop .eo-side-btn { min-height: 25px; padding: 2px 4px; font-size: 12px; border-radius: 6px; }
+body.layout-desktop .setup-inputs label { display: block; font-size: 0; }
+body.layout-desktop .setup-inputs input { min-height: 25px; padding: 2px 7px; font-size: 13px; }
+body.layout-desktop .eo-card-bet .inline-add { margin-top: 0; }
+body.layout-desktop .eo-card-bet .inline-add input { min-height: 26px; padding: 3px 10px; }
+body.layout-desktop .eo-card-bet .inline-add .btn { min-height: 26px; }
+
+/* 其余三个子页保持紧凑双栏 */
+body.layout-desktop #eo-settle-body {
+  display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(300px, .8fr);
+  gap: 12px; align-items: start;
+}
+body.layout-desktop #eo-settle-body > .card { margin-bottom: 0; }
+body.layout-desktop #eo-view-report {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  grid-template-areas: "summary person" "games games" "danger danger";
+  gap: 10px; align-items: start;
+}
+body.layout-desktop #eo-view-report > .card { margin-bottom: 0; }
+body.layout-desktop .eo-card-summary { grid-area: summary; }
+body.layout-desktop .eo-card-person { grid-area: person; }
+body.layout-desktop .eo-card-games { grid-area: games; }
+body.layout-desktop #eo-view-report .danger-zone { grid-area: danger; }
+body.layout-desktop .eo-card-summary .table-wrap { max-height: 560px; overflow: auto; }
+body.layout-desktop .eo-card-person .person-list {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 8px; max-height: 560px; overflow-y: auto; padding-right: 4px;
+}
+body.layout-desktop .eo-card-games .games-list {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px;
+}
