@@ -407,6 +407,12 @@
           '<div id="eo-balance" class="balance-box"></div>' +
           '<button type="button" id="eo-btn-start" class="btn btn-primary btn-lg btn-block" disabled>开始本局</button>' +
         '</div>' +
+        '<div class="card eo-card-add">' +
+          '<div class="inline-add">' +
+            '<input id="eo-new-name" type="text" placeholder="新增参与者姓名（初始 0 分）" maxlength="20">' +
+            '<button type="button" id="eo-btn-add" class="btn btn-secondary">加入并选中</button>' +
+          '</div>' +
+        '</div>' +
         '<div class="card eo-card-picker">' +
           '<div class="card-head"><h2>选择本局参与者</h2><label class="check-all"><input type="checkbox" id="eo-pick-all"><span id="eo-pick-all-text">全选</span></label></div>' +
           '<div id="eo-picker-list" class="eo-picker-list"></div>' +
@@ -423,10 +429,6 @@
             '</div>' +
           '</div>' +
           '<div id="eo-bet-list" class="eo-bet-list"></div>' +
-          '<div class="inline-add">' +
-            '<input id="eo-new-name" type="text" placeholder="新增参与者姓名（初始 0 分）" maxlength="20">' +
-            '<button type="button" id="eo-btn-add" class="btn btn-secondary">加入并选中</button>' +
-          '</div>' +
         '</div>' +
       '</div>' +
       '<div class="eo-view hidden" id="eo-view-settle">' +
