@@ -5,17 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow, noarchive">
   <meta name="referrer" content="no-referrer">
-  <title>点将出征 · 计分器（含单双玩法）</title>
-  <link rel="stylesheet" href="styles.css?v=30">
-  <link rel="stylesheet" href="evenodd.css?v=38">
+  <title>单双计分器</title>
+  <link rel="stylesheet" href="styles.css?v=31">
+  <link rel="stylesheet" href="evenodd.css?v=39">
 </head>
-<body>
+<body class="eo-active">
   <!-- 激活 / 锁定页 -->
   <section id="view-activate" class="activate-page hidden">
     <div class="activate-card">
-      <div class="brand-mark">点将</div>
-      <h1>点将出征 · 计分器</h1>
-      <p class="sub">分数结算工具 · 数据仅存本机</p>
+      <div class="brand-mark">单双</div>
+      <h1>单双计分器</h1>
+      <p class="sub">单双队计分与结算工具 · 数据仅存本机</p>
       <div id="lock-reason" class="alert alert-warn hidden"></div>
       <div id="activate-notice" class="alert alert-info hidden"></div>
       <div class="device-box">
@@ -44,165 +44,24 @@
   <div id="app-shell" class="app-shell hidden">
     <header class="app-header">
       <div class="header-left">
-        <h1>点将出征</h1>
-        <div id="header-meta" class="header-meta"></div>
+        <h1>单双计分器</h1>
+        <div id="header-meta" class="header-meta">对等投注 · 1:1 赔付</div>
       </div>
       <div id="license-badge" class="license-badge" title="授权状态"></div>
     </header>
     <div id="global-notice" class="notice-bar hidden"></div>
 
     <main class="main">
-      <!-- 首页 -->
-      <section class="view" id="view-home">
-        <div class="card hero-card">
-          <div class="hero-row">
-            <div>
-              <div class="card-kicker">当前轮次</div>
-              <div id="home-round" class="hero-title">第 1 局待开局</div>
-            </div>
-            <div class="hero-actions">
-              <button class="btn btn-primary" id="btn-go-setup">开 局</button>
-              <button class="btn btn-secondary" id="btn-go-settle">结 算</button>
-              <button class="btn btn-secondary" id="btn-go-evenodd">单双玩法</button>
-            </div>
-          </div>
-          <div id="home-draft" class="draft-banner hidden"></div>
-        </div>
-        <div class="card card-home-scores">
-          <div class="card-head"><h2>当前积分</h2><span id="home-total" class="muted"></span></div>
-          <div id="home-scores" class="score-list"></div>
-        </div>
-        <div class="card card-home-recent">
-          <div class="card-head"><h2>最近对局</h2><button class="btn btn-ghost btn-sm" id="btn-go-report">全部明细</button></div>
-          <div id="home-recent" class="recent-list"></div>
-        </div>
-      </section>
-
-      <!-- 开局设置 -->
-      <section class="view hidden" id="view-setup">
-        <div class="card card-setup-general">
-          <div class="card-head"><h2>指定将军</h2><span class="muted">从本局参与者中选 1 人</span></div>
-          <div id="setup-general" class="general-picker"></div>
-          <div id="setup-balance" class="balance-box"></div>
-          <button type="button" id="btn-start-game" class="btn btn-primary btn-lg btn-block" disabled>开始本局</button>
-        </div>
-        <div class="card card-setup-picker">
-          <div class="card-head"><h2>本局参与者</h2><label class="check-all"><input type="checkbox" id="setup-select-all"><span id="setup-select-all-text">全选</span></label></div>
-          <div id="setup-picker" class="picker-list"></div>
-          <div class="inline-add">
-            <input id="setup-new-name" type="text" placeholder="新增参与者姓名" maxlength="20">
-            <button type="button" id="btn-setup-add" class="btn btn-secondary">加入</button>
-          </div>
-        </div>
-        <div class="card card-setup-rows">
-          <div class="card-head"><h2>本局分数</h2><span class="muted">整数分，≥1</span></div>
-          <div id="setup-rows" class="setup-rows"></div>
-        </div>
-      </section>
-
-      <!-- 结算判定 -->
-      <section class="view hidden" id="view-settle">
-        <div id="settle-empty" class="card empty-card">
-          <p>当前没有待结算的本局。</p>
-          <button class="btn btn-primary" id="btn-settle-goto-setup">去开局</button>
-        </div>
-        <div id="settle-body" class="hidden">
-          <div class="card general-focus">
-            <div class="card-kicker">本局将军</div>
-            <div id="settle-general" class="general-name"></div>
-            <div id="settle-detail" class="settle-detail"></div>
-          </div>
-          <div class="card card-settle-result">
-            <div class="card-head"><h2>判定结果</h2><span class="muted">系统自动分配分数</span></div>
-            <div class="result-buttons">
-              <button type="button" id="btn-general-win" class="btn btn-win btn-lg">将军赢</button>
-              <button type="button" id="btn-general-lose" class="btn btn-lose btn-lg">将军输</button>
-            </div>
-            <p class="hint">将军输时其余参与者按出分比例分回将军本金，净得失为 0（保本）。</p>
-            <button type="button" id="btn-discard-game" class="btn btn-danger-ghost btn-block">放弃本局</button>
-          </div>
-        </div>
-      </section>
-
-      <!-- 汇总报表 -->
-      <section class="view hidden" id="view-report">
-        <div class="card card-report-summary">
-          <div class="card-head"><h2>汇总表</h2><span id="report-round-meta" class="muted"></span></div>
-          <div id="report-summary" class="table-wrap"></div>
-          <div class="btn-row">
-            <button type="button" id="btn-export-summary" class="btn btn-secondary">导出汇总表 CSV</button>
-            <button type="button" id="btn-export-detail" class="btn btn-secondary">导出逐局明细 CSV</button>
-          </div>
-        </div>
-        <div class="card card-report-person">
-          <div class="card-head"><h2>个人明细</h2><span class="muted">本局分数逐局记录</span></div>
-          <div class="person-filter">
-            <label for="person-select">选择人员</label>
-            <select id="person-select"></select>
-          </div>
-          <div id="person-stats" class="person-stats"></div>
-          <div id="person-list" class="person-list"></div>
-          <button type="button" id="btn-export-person" class="btn btn-secondary btn-block" style="margin-top:12px">导出该人明细 CSV</button>
-        </div>
-        <div class="card card-report-games">
-          <div class="card-head"><h2>逐局明细</h2><span class="muted">按局号倒序</span></div>
-          <div id="report-games" class="games-list"></div>
-        </div>
-        <div class="card danger-zone">
-          <div class="card-head"><h2>结束本轮</h2></div>
-          <p class="hint">清空后删除本轮全部历史记录与分数变化，参与者名单库保留且累计分归零，局号从第 1 局重新开始。清空前请先导出所需报表。</p>
-          <button type="button" id="btn-clear-round" class="btn btn-danger btn-block">清空本轮历史</button>
-        </div>
-      </section>
-
-      <!-- 参与者名单 -->
-      <section class="view hidden" id="view-roster">
-        <div class="card card-roster-add">
-          <div class="card-head"><h2>新增参与者</h2></div>
-          <div class="inline-add">
-            <input id="roster-new-name" type="text" placeholder="姓名（初始分 0）" maxlength="20">
-            <button type="button" id="btn-roster-add" class="btn btn-primary">添加</button>
-          </div>
-        </div>
-        <div class="card card-roster-list">
-          <div class="card-head"><h2>名单库</h2><span id="roster-count" class="muted"></span></div>
-          <div id="roster-list" class="score-list"></div>
-          <button type="button" id="btn-clear-roster" class="btn btn-danger-ghost btn-block">一键清空名单</button>
-        </div>
-      </section>
-
-      <!-- 单双计分器（独立玩法，入口见底部导航「单双」） -->
-      <section class="view hidden" id="view-evenodd"></section>
+      <!-- 单双计分器（含投注开局 / 结算 / 报表 / 名单） -->
+      <section class="view" id="view-evenodd"></section>
     </main>
-
-    <nav class="bottom-nav" id="bottom-nav">
-      <button class="nav-item active" data-tab="home">首页</button>
-      <button class="nav-item" data-tab="setup">开局</button>
-      <button class="nav-item" data-tab="settle">结算</button>
-      <button class="nav-item" data-tab="report">报表</button>
-      <button class="nav-item" data-tab="roster">名单</button>
-      <button class="nav-item" data-tab="evenodd">单双</button>
-    </nav>
   </div>
 
-  <!-- 二次确认弹窗 -->
-  <div id="confirm-modal" class="modal hidden" role="dialog" aria-modal="true">
-    <div class="modal-mask"></div>
-    <div class="modal-box">
-      <h3 id="confirm-title">请确认</h3>
-      <p id="confirm-text"></p>
-      <div class="modal-actions">
-        <button type="button" id="confirm-cancel" class="btn btn-secondary">取消</button>
-        <button type="button" id="confirm-ok" class="btn btn-danger">确认</button>
-      </div>
-    </div>
-  </div>
   <div id="toast" class="toast hidden"></div>
 
   <script src="common.js?v=28"></script>
-  <script src="db.js?v=28"></script>
   <script src="auth.js?v=28"></script>
-  <script src="evenodd.js?v=41"></script>
-  <script src="app.js?v=31"></script>
+  <script src="evenodd.js?v=42"></script>
+  <script src="app.js?v=32"></script>
 </body>
 </html>
