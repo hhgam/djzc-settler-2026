@@ -59,6 +59,15 @@
 .eo-bet-row.selected { border-color: #b7c8ee; background: #fbfcff; }
 .eo-bet-row.side-odd { border-left: 3px solid var(--odd); }
 .eo-bet-row.side-even { border-left: 3px solid var(--even); }
+/* 明细分组：待选阵营 → 单队（桌面左栏）/ 双队（桌面右栏） */
+.eo-bet-unassigned { margin-bottom: 12px; }
+.eo-bet-group-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 6px; font-size: 14px; }
+.eo-bet-col-odd .eo-bet-group-head b { color: var(--odd); }
+.eo-bet-col-even .eo-bet-group-head b { color: var(--even); }
+.eo-bet-unassigned .eo-bet-group-head b { color: var(--general); }
+.eo-bet-cols { display: flex; flex-direction: column; gap: 12px; }
+.eo-bet-col { display: flex; flex-direction: column; }
+.eo-bet-none { padding: 8px 2px; }
 .eo-bet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .eo-bet-pick { display: flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer; }
 .eo-bet-pick input[type="checkbox"] { width: 20px; height: 20px; flex: none; margin: 0; }
@@ -125,13 +134,24 @@ body.layout-desktop .eo-card-balance #eo-btn-start {
   width: auto; min-width: 136px; min-height: 38px; margin: 0; font-size: 14px;
 }
 
-/* 投注表：桌面端名单分左右两栏，一屏容纳更多人 */
+/* 投注表：桌面端按阵营分栏——左单队、右双队 */
 body.layout-desktop .eo-card-bet { margin: 0 !important; display: flex; flex-direction: column; }
 body.layout-desktop .eo-card-bet > .card-head { display: none; }
-body.layout-desktop .eo-bet-thead {
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px;
-  background: none; border: none; border-radius: 0; padding: 0;
+body.layout-desktop .eo-bet-board { display: flex; flex-direction: column; gap: 10px; }
+body.layout-desktop .eo-bet-group-head {
+  margin: 0; padding: 6px 12px; border-bottom: 1px solid var(--line);
+  background: #f7f9fd; font-size: 13px;
 }
+body.layout-desktop .eo-bet-col-odd .eo-bet-group-head { background: var(--odd-bg); border-bottom-color: #c6d6fb; }
+body.layout-desktop .eo-bet-col-odd .eo-bet-group-head b { color: var(--odd); }
+body.layout-desktop .eo-bet-col-even .eo-bet-group-head { background: var(--even-bg); border-bottom-color: #dcc8f7; }
+body.layout-desktop .eo-bet-col-even .eo-bet-group-head b { color: var(--even); }
+body.layout-desktop .eo-bet-unassigned { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+body.layout-desktop .eo-bet-unassigned .eo-bet-group-head { background: #fffaf0; border-bottom-color: #f3dfbd; }
+body.layout-desktop .eo-bet-unassigned .eo-bet-group-head b { color: var(--general); }
+body.layout-desktop .eo-bet-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+body.layout-desktop .eo-bet-col { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; min-width: 0; }
+body.layout-desktop .eo-bet-thead { display: block; }
 body.layout-desktop .eo-card-picker { margin: 0 !important; }
 body.layout-desktop .eo-card-picker .card-head { margin-bottom: 8px; }
 body.layout-desktop .eo-picker-list {
@@ -149,15 +169,15 @@ body.layout-desktop .eo-bet-row {
 }
 body.layout-desktop .eo-bet-head-col {
   min-height: 32px; font-size: 12px; color: var(--muted); font-weight: 600;
-  background: #f7f9fd; border: 1px solid var(--line); border-bottom: none;
-  border-radius: 8px 8px 0 0;
+  background: #f7f9fd; border-bottom: 1px solid var(--line);
 }
 body.layout-desktop .eo-bet-head-col span:last-child { text-align: right; }
-body.layout-desktop .eo-bet-head-col em { font-style: normal; font-size: 11px; margin-left: 4px; white-space: nowrap; }
-body.layout-desktop .eo-bet-list {
+body.layout-desktop .eo-bet-col .eo-bet-list {
+  display: block; overflow-y: auto; max-height: calc(100vh - 430px); min-height: 110px;
+}
+body.layout-desktop .eo-bet-unassigned .eo-bet-list {
   display: block; column-count: 2; column-gap: 14px; column-rule: 1px solid var(--line);
-  max-height: calc(100vh - 275px); overflow-y: auto; padding-bottom: 6px;
-  border: 1px solid var(--line); border-radius: 0 0 8px 8px;
+  max-height: 200px; overflow-y: auto; padding-bottom: 2px;
 }
 body.layout-desktop .eo-bet-row {
   height: 36px; min-height: 36px; break-inside: avoid; overflow: hidden;
