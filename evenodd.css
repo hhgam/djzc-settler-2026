@@ -227,13 +227,14 @@ body.layout-desktop #eo-settle-body {
 body.layout-desktop #eo-settle-body > .card { margin-bottom: 0; }
 body.layout-desktop #eo-view-report {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-  grid-template-areas: "summary person" "games games" "danger danger";
+  grid-template-areas: "summary person" "games games" "data danger";
   gap: 10px; align-items: start;
 }
 body.layout-desktop #eo-view-report > .card { margin-bottom: 0; }
 body.layout-desktop .eo-card-summary { grid-area: summary; }
 body.layout-desktop .eo-card-person { grid-area: person; }
 body.layout-desktop .eo-card-games { grid-area: games; }
+body.layout-desktop .eo-card-data { grid-area: data; }
 body.layout-desktop #eo-view-report .danger-zone { grid-area: danger; }
 body.layout-desktop .eo-card-summary .table-wrap { max-height: 560px; overflow: auto; }
 body.layout-desktop .eo-card-person .person-list {
