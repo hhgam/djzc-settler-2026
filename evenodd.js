@@ -772,28 +772,29 @@
     boardEl.classList.remove('hidden');
     emptyEl.classList.add('hidden');
 
-    function rowHtml(p) {
+    function rowHtml(p, inputsFirst) {
       const side = state.sides[p.id] || '';
       const st = state.stakes[p.id] == null ? '' : state.stakes[p.id];
       const need = Math.max(0, Math.round(Number(st) || 0) - p.totalScore);
       const allow = need > 0;
       if (!allow) delete state.topUps[p.id];
       const tu = allow && state.topUps[p.id] != null ? state.topUps[p.id] : '';
+      const sidePick = '<div class="eo-side-pick">' +
+            '<button type="button" data-eo-side="' + esc(p.id) + '|odd" class="eo-side-btn' + (side === 'odd' ? ' active odd' : '') + '">单队</button>' +
+            '<button type="button" data-eo-side="' + esc(p.id) + '|even" class="eo-side-btn' + (side === 'even' ? ' active even' : '') + '">双队</button>' +
+          '</div>';
+      const inputGroup = '<div class="setup-inputs">' +
+            '<label>投入分值<input type="number" min="1" step="1" data-eo-stake="' + esc(p.id) + '" value="' + esc(st) + '" placeholder="投入"></label>' +
+            '<label>上分<input type="number" min="0" step="1" data-eo-topup="' + esc(p.id) + '" value="' + esc(tu) + '"' +
+              (allow ? '' : ' disabled') + ' placeholder="' + (allow ? '至少 ' + need : '无需上分') + '"></label>' +
+          '</div>';
       return '<div class="eo-bet-row' + (side ? ' side-' + side : '') + '">' +
         '<div class="eo-bet-head">' +
           '<span class="eo-bet-pick"><span>' + esc(p.name) + '</span></span>' +
           '<span class="muted eo-score-now"><span class="eo-score-prefix">现有 </span>' + DJ.fmtScore(p.totalScore) + ' 分</span>' +
         '</div>' +
         '<div class="eo-bet-controls">' +
-          '<div class="eo-side-pick">' +
-            '<button type="button" data-eo-side="' + esc(p.id) + '|odd" class="eo-side-btn' + (side === 'odd' ? ' active odd' : '') + '">单队</button>' +
-            '<button type="button" data-eo-side="' + esc(p.id) + '|even" class="eo-side-btn' + (side === 'even' ? ' active even' : '') + '">双队</button>' +
-          '</div>' +
-          '<div class="setup-inputs">' +
-            '<label>投入分值<input type="number" min="1" step="1" data-eo-stake="' + esc(p.id) + '" value="' + esc(st) + '" placeholder="投入"></label>' +
-            '<label>上分<input type="number" min="0" step="1" data-eo-topup="' + esc(p.id) + '" value="' + esc(tu) + '"' +
-              (allow ? '' : ' disabled') + ' placeholder="' + (allow ? '至少 ' + need : '无需上分') + '"></label>' +
-          '</div>' +
+          (inputsFirst ? inputGroup + sidePick : sidePick + inputGroup) +
         '</div>' +
       '</div>';
     }
@@ -806,11 +807,12 @@
       else if (s === 'even') groups.even.push(p);
       else groups.un.push(p);
     });
-    $('eo-bet-list-unassigned').innerHTML = groups.un.map(rowHtml).join('');
+    // 待选阵营：先填投入/上分，再选阵营（投入在前、阵营在后）
+    $('eo-bet-list-unassigned').innerHTML = groups.un.map(function (p) { return rowHtml(p, true); }).join('');
     $('eo-bet-unassigned').classList.toggle('hidden', !groups.un.length);
-    $('eo-bet-list-odd').innerHTML = groups.odd.length ? groups.odd.map(rowHtml).join('')
+    $('eo-bet-list-odd').innerHTML = groups.odd.length ? groups.odd.map(function (p) { return rowHtml(p); }).join('')
       : '<div class="empty-text eo-bet-none">暂无 · 给参与者点「单队」即可加入</div>';
-    $('eo-bet-list-even').innerHTML = groups.even.length ? groups.even.map(rowHtml).join('')
+    $('eo-bet-list-even').innerHTML = groups.even.length ? groups.even.map(function (p) { return rowHtml(p); }).join('')
       : '<div class="empty-text eo-bet-none">暂无 · 给参与者点「双队」即可加入</div>';
     updateBetSideMeta();
 
