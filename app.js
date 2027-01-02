@@ -449,7 +449,9 @@
   function renderPersonDetail() {
     const sel = $('person-select');
     sel.innerHTML = state.participants.length
-      ? state.participants.map(function (p) {
+      ? state.participants.slice().sort(function (a, b) {
+          return String(a.name).localeCompare(String(b.name), 'zh-Hans-CN');
+        }).map(function (p) {
           return '<option value="' + esc(p.id) + '">' + esc(p.name) + '（当前 ' + p.totalScore + ' 分）</option>';
         }).join('')
       : '<option value="">暂无参与者</option>';
