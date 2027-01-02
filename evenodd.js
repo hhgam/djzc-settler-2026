@@ -179,6 +179,26 @@
     tx.objectStore('participants').delete(id);
     await txDone(tx);
   }
+  async function renameParticipant(id, newName) {
+    const clean = String(newName || '').trim();
+    if (!clean) throw new Error('姓名不能为空');
+    const list = await getAll('participants');
+    const rec = list.find(function (p) { return p.id === id; });
+    if (!rec) throw new Error('参与者不存在');
+    if (rec.name === clean) return rec;
+    if (list.some(function (p) { return p.id !== id && p.name === clean; })) throw new Error('该姓名已存在');
+    rec.name = clean;
+    rec.updatedAt = Date.now();
+    await put('participants', rec);
+    // 若存在未结算本局，同步草稿中的姓名快照，避免结算页仍显示旧名
+    const draft = await getOne('draft', 'current');
+    if (draft && Array.isArray(draft.participants)) {
+      let changed = false;
+      draft.participants.forEach(function (x) { if (x.id === id) { x.name = clean; changed = true; } });
+      if (changed) await put('draft', draft);
+    }
+    return rec;
+  }
   async function clearParticipants() {
     if (await getOne('draft', 'current')) throw new Error('存在未结算的本局，请先「放弃本局」');
     const d = await open();
@@ -355,6 +375,7 @@
     stakes: {},
     topUps: {},
     personId: '',
+    rosterEditId: '',
     confirmOk: null
   };
 
@@ -527,6 +548,7 @@
 
   function switchSubTab(tab) {
     if (tab === 'bet') resetBetSelection();
+    state.rosterEditId = '';
     state.subTab = tab;
     ['bet', 'settle', 'report', 'roster'].forEach(function (t) {
       $('eo-view-' + t).classList.toggle('hidden', t !== tab);
@@ -877,27 +899,80 @@
       }).join('');
     }
   }
+  async function saveRosterRename(id) {
+    const box = $('eo-roster-list');
+    const inp = box.querySelector('[data-eo-rename-input="' + id + '"]');
+    if (!inp) return;
+    const old = state.participants.find(function (x) { return x.id === id; });
+    const clean = inp.value.trim();
+    if (!clean) { toast('姓名不能为空'); inp.focus(); return; }
+    if (old && old.name === clean) { state.rosterEditId = ''; renderRoster(); return; }
+    try {
+      await renameParticipant(id, clean);
+      state.rosterEditId = '';
+      await refresh();
+      toast('已改名：「' + (old ? old.name : '') + '」→「' + clean + '」');
+    } catch (e) {
+      toast(e.message);
+      inp.focus();
+    }
+  }
   function renderRoster() {
     $('eo-roster-count').textContent = '共 ' + state.participants.length + ' 人';
     const box = $('eo-roster-list');
-    if (!state.participants.length) box.innerHTML = '<div class="empty-text">名单为空。</div>';
-    else {
-      box.innerHTML = state.participants.map(function (p) {
-        return '<div class="score-item"><div class="score-name">' + esc(p.name) + '</div>' +
-          '<div style="display:flex;align-items:center;gap:10px"><span class="score-value">' + DJ.fmtScore(p.totalScore) +
-          '</span><button type="button" class="btn btn-ghost btn-sm" data-eo-del="' + esc(p.id) + '">删除</button></div></div>';
-      }).join('');
-      box.querySelectorAll('[data-eo-del]').forEach(function (b) {
-        b.addEventListener('click', function () {
-          const p = state.participants.find(function (x) { return x.id === b.dataset.eoDel; });
-          if (!p) return;
-          confirmBox('删除参与者？', '将把「' + p.name + '」从单双名单库移除；历史单双对局明细中仍保留其姓名快照。', async function () {
-            try { await deleteParticipant(p.id); await refresh(); toast('已删除 ' + p.name); }
-            catch (e) { toast(e.message); }
-          }, '删除');
-        });
-      });
+    if (!state.participants.length) {
+      state.rosterEditId = '';
+      box.innerHTML = '<div class="empty-text">名单为空。</div>';
+      return;
     }
+    if (state.rosterEditId && !state.participants.some(function (p) { return p.id === state.rosterEditId; })) {
+      state.rosterEditId = '';
+    }
+    box.innerHTML = state.participants.map(function (p) {
+      if (state.rosterEditId === p.id) {
+        return '<div class="score-item is-editing">' +
+          '<input type="text" class="eo-rename-input" data-eo-rename-input="' + esc(p.id) + '" value="' + esc(p.name) +
+          '" maxlength="20" placeholder="输入新姓名" aria-label="修改姓名">' +
+          '<div class="eo-rename-actions">' +
+            '<button type="button" class="btn btn-primary btn-sm" data-eo-rename-save="' + esc(p.id) + '">保存</button>' +
+            '<button type="button" class="btn btn-ghost btn-sm" data-eo-rename-cancel="1">取消</button>' +
+          '</div></div>';
+      }
+      return '<div class="score-item"><div class="score-name">' + esc(p.name) + '</div>' +
+        '<div style="display:flex;align-items:center;gap:10px"><span class="score-value">' + DJ.fmtScore(p.totalScore) +
+        '</span><button type="button" class="btn btn-ghost btn-sm" data-eo-rename="' + esc(p.id) + '">改名</button>' +
+        '<button type="button" class="btn btn-ghost btn-sm" data-eo-del="' + esc(p.id) + '">删除</button></div></div>';
+    }).join('');
+    box.querySelectorAll('[data-eo-rename]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        state.rosterEditId = b.dataset.eoRename;
+        renderRoster();
+        const inp = box.querySelector('[data-eo-rename-input]');
+        if (inp) { inp.focus(); inp.select(); }
+      });
+    });
+    box.querySelectorAll('[data-eo-rename-save]').forEach(function (b) {
+      b.addEventListener('click', function () { saveRosterRename(b.dataset.eoRenameSave); });
+    });
+    box.querySelectorAll('[data-eo-rename-cancel]').forEach(function (b) {
+      b.addEventListener('click', function () { state.rosterEditId = ''; renderRoster(); });
+    });
+    box.querySelectorAll('[data-eo-rename-input]').forEach(function (inp) {
+      inp.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); saveRosterRename(inp.dataset.eoRenameInput); }
+        else if (e.key === 'Escape') { state.rosterEditId = ''; renderRoster(); }
+      });
+    });
+    box.querySelectorAll('[data-eo-del]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        const p = state.participants.find(function (x) { return x.id === b.dataset.eoDel; });
+        if (!p) return;
+        confirmBox('删除参与者？', '将把「' + p.name + '」从单双名单库移除；历史单双对局明细中仍保留其姓名快照。', async function () {
+          try { await deleteParticipant(p.id); await refresh(); toast('已删除 ' + p.name); }
+          catch (e) { toast(e.message); }
+        }, '删除');
+      });
+    });
   }
 
   function bindStaticEvents() {
