@@ -328,11 +328,11 @@ body.layout-desktop .person-list {
   max-height: 560px; overflow-y: auto; padding-right: 4px;
 }
 body.layout-desktop .games-list {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(460px, 1fr)); gap: 12px;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
 }
-body.layout-desktop .games-list .game-card { padding: 12px 16px; }
+body.layout-desktop .games-list .game-card { padding: 10px 12px; }
 body.layout-desktop .games-list .game-line {
-  gap: 14px; align-items: baseline; white-space: nowrap;
+  gap: 10px; align-items: baseline; white-space: nowrap; font-size: 12.5px;
 }
 body.layout-desktop .games-list .game-line span:first-child {
   min-width: 0; overflow: hidden; text-overflow: ellipsis;
